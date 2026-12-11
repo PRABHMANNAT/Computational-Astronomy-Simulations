@@ -9,6 +9,17 @@ import { useSimulationStore } from '@/store';
 import { scopeCyclePositionLabel } from '@/utils/cycleScopes';
 import { sunActivityStatusLines } from '@/utils/solarActivity';
 
+const PROFILE_IMAGES: Readonly<Record<string, string>> = {
+  sun: '/textures/2k_sun.jpg', mercury: '/textures/2k_mercury.jpg',
+  venus: '/textures/2k_venus_atmosphere.jpg', earth: '/textures/2k_earth_daymap.jpg',
+  mars: '/textures/2k_mars.jpg', jupiter: '/textures/2k_jupiter.jpg',
+  saturn: '/textures/2k_saturn.jpg', uranus: '/textures/2k_uranus.jpg',
+  neptune: '/textures/2k_neptune.jpg', moon: '/textures/2k_moon.jpg',
+  pluto: '/textures/2k_pluto.jpg', ceres: '/textures/2k_ceres.jpg',
+  m31: '/data/galaxy-maps/m31-color.png', m33: '/data/galaxy-maps/m33-color.png',
+  lmc: '/data/galaxy-maps/lmc-color.png', smc: '/data/galaxy-maps/smc-color.png',
+};
+
 /** M3：移动版底部半屏卡下滑关闭的触发位移阈值（px） */
 export const INFO_SHEET_SWIPE_CLOSE_PX = 60;
 
@@ -154,11 +165,27 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
               infoCollapsed ? 'overflow-hidden' : 'overflow-y-auto overscroll-contain pr-1'
             }`}
           >
+            <div className="object-profile">
+              {PROFILE_IMAGES[selected.id] ? (
+                <div className="object-profile-image" style={{ backgroundImage: `url(${PROFILE_IMAGES[selected.id]})` }} role="img" aria-label={`Repository image of ${selected.name}`} />
+              ) : (
+                <div className="object-profile-placeholder" aria-label="No repository image available">
+                  <span className="cosmic-icon cosmic-icon-lab" aria-hidden="true" />
+                  <span>Image unavailable</span>
+                </div>
+              )}
+              <div className="object-profile-caption">
+                <span>OBJECT PROFILE</span>
+                <strong>{selected.name}</strong>
+                <p>{localizeCatalogText(locale, selected.typeZh)}</p>
+              </div>
+            </div>
+            <p className="profile-facts-heading">At a glance</p>
             {/* 类型行/标签列经 catalogText 直映射；值行留中文（B3 豁免登记） */}
             <p className="mb-2 text-[11px] text-gray-400 max-md:text-sm">
               {localizeCatalogText(locale, selected.typeZh)}
             </p>
-            <dl className="space-y-1 text-gray-300">
+            <dl className="profile-facts space-y-1 text-gray-300">
               {selected.lines.map((line, index) => (
                 // key 含序号：不同来源行可能同 label（防 React 同 key 复用串卡）
                 <div key={`${index}-${line.label}`} className="flex justify-between gap-2">

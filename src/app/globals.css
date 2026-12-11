@@ -207,3 +207,15 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .lab-open:hover { background: #dcece8; }
 
 @media (max-width: 767px) { .control-surface { padding-bottom: 5rem; } }
+
+.object-profile { overflow: hidden; border: 1px solid #ffffff20; border-radius: 12px; background: #151a19; }
+.object-profile-image { height: 116px; background-size: cover; background-position: center; }
+.object-profile-placeholder { display: flex; height: 72px; align-items: center; gap: 10px; padding: 14px; color: #aab8b4; font-size: 11px; }
+.object-profile-caption { padding: 12px; }
+.object-profile-caption span, .profile-facts-heading { display: block; color: #9bb4ae; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+.object-profile-caption strong { display: block; margin-top: 4px; color: #f7faf9; font-size: 18px; line-height: 1.25; }
+.object-profile-caption p { margin-top: 3px; color: #bdcac6; font-size: 11px; }
+.profile-facts-heading { margin: 16px 0 10px; }
+.profile-facts > div { gap: 14px; border-bottom: 1px solid #ffffff0d; padding: 7px 0; line-height: 1.5; }
+.profile-facts dt { color: #aab9b5; }
+.profile-facts dd { color: #f1f6f4; overflow-wrap: anywhere; }

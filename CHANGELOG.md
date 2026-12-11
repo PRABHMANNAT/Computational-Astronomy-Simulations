@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Added readable object profiles with catalog facts and matching repository images where available.
+
 - Refined the help panel, object actions, view controls, sliders, and Astronomy Lab.
 
 - Renamed the interface Cosmic Atlas and clarified automatic tour controls.
