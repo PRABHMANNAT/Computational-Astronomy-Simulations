@@ -156,3 +156,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .cosmic-icon-lab { background-position: 60% 50%; }
 .cosmic-icon-fly { background-position: 80% 50%; }
 .cosmic-icon-follow { background-position: 100% 50%; }
+
+.body-action-bar .cosmic-action { justify-content: center; padding: 6px; font-size: 11px; }
+.body-action-bar .cosmic-icon { flex-basis: 26px; width: 26px; height: 26px; }
+.body-info-card { box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+.body-info-card dl > div { padding: 3px 0; }
+@media (max-width: 767px) {
+  .body-action-bar { padding: 0 12px; }
+  .body-info-card { border-radius: 16px 16px 0 0; }
+}

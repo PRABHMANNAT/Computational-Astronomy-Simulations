@@ -77,178 +77,178 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
     <div
       className={
         isCompact
-          ? 'fixed inset-x-0 bottom-[calc(3rem+env(safe-area-inset-bottom))] z-10 flex max-h-[50dvh] select-text flex-col rounded-t-lg bg-space-panel p-4 pt-1 text-sm backdrop-blur'
-          : 'absolute bottom-4 right-4 flex max-h-[70vh] w-72 select-text flex-col rounded-lg bg-space-panel p-4 text-xs backdrop-blur'
+          ? 'fixed inset-x-0 bottom-[calc(3rem+env(safe-area-inset-bottom))] z-10 flex max-h-[65dvh] select-text flex-col gap-2 text-sm'
+          : 'absolute bottom-4 right-4 flex max-h-[75vh] w-72 select-text flex-col gap-2 text-xs'
       }
     >
-      {/* M3：移动版顶部拖拽把手（下滑关闭；py-5 + 把手条 = 44px 触控区） */}
-      {isCompact && (
-        <div
-          className="-mx-4 flex justify-center py-5"
-          role="button"
-          aria-label={tr('hud.sheetDragAria')}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <div className="h-1 w-10 rounded-full bg-white/30" />
-        </div>
-      )}
-      <div
-        className="mb-2 flex items-center justify-between"
-        onTouchStart={isCompact ? handleTouchStart : undefined}
-        onTouchEnd={isCompact ? handleTouchEnd : undefined}
-      >
-        {/* 标题：zh 中英并列、en 仅英文（hud.bodyTitle + displayBodyName 口径） */}
-        <h3 className="text-sm font-semibold text-space-accent max-md:text-base">
-          {trf('hud.bodyTitle', { nameZh: selected.nameZh, nameEn: selected.name })}
-        </h3>
-        <span className="flex shrink-0 items-center gap-2 max-md:gap-4">
-          {/* 收起/展开：仅折叠中间信息列表，标题栏与操作按钮区常驻 */}
-          <button
-            type="button"
-            onClick={() => setInfoCollapsed(!infoCollapsed)}
-            className="text-gray-400 hover:text-white max-md:-my-2.5 max-md:-mx-1.5 max-md:flex max-md:h-11 max-md:w-11 max-md:shrink-0 max-md:items-center max-md:justify-center"
-            aria-expanded={!infoCollapsed}
-            aria-label={tr(infoCollapsed ? 'hud.infoExpandAria' : 'hud.infoCollapseAria')}
-          >
-            {infoCollapsed ? '▸' : '▾'}
-          </button>
-          <button
-            type="button"
-            onClick={() => selectBody(null)}
-            className="text-gray-400 hover:text-white max-md:-my-2.5 max-md:-mx-1.5 max-md:flex max-md:h-11 max-md:w-11 max-md:shrink-0 max-md:items-center max-md:justify-center"
-            aria-label={tr('hud.infoCloseAria')}
-          >
-            ✕
-          </button>
-        </span>
-      </div>
-      {/* 中间信息区：grid-rows 过渡实现平滑收起；展开时超高（>70vh
-          扣除固定区）出现细窄滚动条（hud-scroll，globals.css） */}
-      <div
-        className={`grid min-h-0 transition-[grid-template-rows] duration-300 ${
-          infoCollapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
-        }`}
-      >
-        <div
-          className={`hud-scroll min-h-0 ${
-            infoCollapsed ? 'overflow-hidden' : 'overflow-y-auto overscroll-contain pr-1'
-          }`}
-        >
-          {/* 类型行/标签列经 catalogText 直映射；值行留中文（B3 豁免登记） */}
-          <p className="mb-2 text-[11px] text-gray-400 max-md:text-sm">
-            {localizeCatalogText(locale, selected.typeZh)}
-          </p>
-          <dl className="space-y-1 text-gray-300">
-            {selected.lines.map((line, index) => (
-              // key 含序号：不同来源行可能同 label（防 React 同 key 复用串卡）
-              <div key={`${index}-${line.label}`} className="flex justify-between gap-2">
-                <dt className="shrink-0">{localizeCatalogText(locale, line.label)}</dt>
-                <dd className="text-right">{line.value}</dd>
-              </div>
-            ))}
-            {/* S3 §4.4：太阳活动周期状态行（第 N 周期 · 相位名 · 黑子相对数） */}
-            {selected.id === 'sun' && cycleLine && (
-              <div key={cycleLine.label} className="flex justify-between gap-2">
-                <dt className="shrink-0 text-amber-300/90">
-                  {localizeCatalogText(locale, cycleLine.label)}
-                </dt>
-                <dd className="text-right text-amber-200/90">{cycleLine.value}</dd>
-              </div>
-            )}
-            {/* S2 §4.5：太阳当前活动事件行（耀斑级别/CME 速度/平静） */}
-            {selected.id === 'sun' &&
-              sunActivityStatusLines(
-                activeSolarFlare
-                  ? { class: activeSolarFlare.flareClass, magnitude: activeSolarFlare.magnitude }
-                  : null,
-                activeCme
-                  ? { speedKmS: activeCme.speedKmS, earthDirected: activeCme.earthDirected }
-                  : null,
-                locale,
-              ).map((line) => (
-                <div key={line.label} className="flex justify-between gap-2">
-                  <dt className="shrink-0 text-orange-300/90">
-                    {localizeCatalogText(locale, line.label)}
-                  </dt>
-                  <dd className="text-right text-orange-200/90">{line.value}</dd>
-                </div>
-              ))}
-          </dl>
-          {/* S2 §4.1：剖面模式入口（信息面板侧） */}
-          {selected.id === 'sun' && (
-            <button
-              type="button"
-              onClick={() => setSunCutawayMode(!sunCutawayMode)}
-              className={`mt-2 w-full rounded px-2 py-1 text-[11px] max-md:py-3 max-md:text-sm ${
-                sunCutawayMode
-                  ? 'bg-orange-400/90 text-black hover:bg-orange-300'
-                  : 'bg-white/10 hover:bg-white/20'
-              }`}
-            >
-              🔬 {sunCutawayMode ? tr('hud.cutawayOn') : tr('hud.cutawayOff')}
-            </button>
-          )}
-        </div>
-      </div>
-      {/* 飞往 / 跟随（需求 3.2.3：点选后可飞往，可锁定任意天体跟随） */}
-      <div className="mt-2 flex gap-2 border-t border-white/10 pt-2">
+      <div className="body-action-bar flex gap-2" role="group" aria-label="Object actions">
         <button
           type="button"
           onClick={() => requestFlyTo(selected.id)}
-          className="rounded bg-space-accent/90 px-2 py-1 text-[11px] text-black hover:bg-space-accent max-md:px-3 max-md:py-3 max-md:text-sm"
+          className="cosmic-action flex-1"
         >
-          🚀 {tr('hud.flyShort')}
+          <span className="cosmic-icon cosmic-icon-fly" aria-hidden="true" />
+          <span>Fly to object</span>
         </button>
         <button
           type="button"
           onClick={() => setFollowBody(followBodyId === selected.id ? null : selected.id)}
-          className={`rounded px-2 py-1 text-[11px] max-md:px-3 max-md:py-3 max-md:text-sm ${
-            followBodyId === selected.id
-              ? 'bg-cyan-400/90 text-black hover:bg-cyan-300'
-              : 'bg-white/10 hover:bg-white/20'
-          }`}
+          className="cosmic-action flex-1"
+          aria-pressed={followBodyId === selected.id}
         >
-          {followBodyId === selected.id
-            ? `🔓 ${tr('hud.unfollow')}`
-            : `🔒 ${tr('hud.follow')}`}
+          <span className="cosmic-icon cosmic-icon-follow" aria-hidden="true" />
+          <span>{followBodyId === selected.id ? 'Stop following' : 'Follow object'}</span>
         </button>
-        {/* R2-5 §5.1-B：域序列内天体补"上一个/下一个"快捷入口
-            （与底部切换控件行为一致，按域路由，快捷键 [ / ]；
-            R3：单成员系统（无卫星行星）position 为 null 时隐藏） */}
-        {scopeCyclePositionLabel(cycleScope, selected.id) !== null && (
-          <span className="ml-auto flex items-center gap-1">
+      </div>
+      <div className="body-info-card flex min-h-0 flex-col rounded-xl border border-white/15 bg-black/90 p-4 backdrop-blur">
+        {/* M3：移动版顶部拖拽把手（下滑关闭；py-5 + 把手条 = 44px 触控区） */}
+        {isCompact && (
+          <div
+            className="-mx-4 flex justify-center py-5"
+            role="button"
+            aria-label={tr('hud.sheetDragAria')}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            <div className="h-1 w-10 rounded-full bg-white/30" />
+          </div>
+        )}
+        <div
+          className="mb-2 flex items-center justify-between"
+          onTouchStart={isCompact ? handleTouchStart : undefined}
+          onTouchEnd={isCompact ? handleTouchEnd : undefined}
+        >
+          {/* 标题：zh 中英并列、en 仅英文（hud.bodyTitle + displayBodyName 口径） */}
+          <h3 className="text-sm font-semibold text-space-accent max-md:text-base">
+            {trf('hud.bodyTitle', { nameZh: selected.nameZh, nameEn: selected.name })}
+          </h3>
+          <span className="flex shrink-0 items-center gap-2 max-md:gap-4">
+            {/* 收起/展开：仅折叠中间信息列表，标题栏与操作按钮区常驻 */}
             <button
               type="button"
-              onClick={() => cycleScopeBody(-1)}
-              className="rounded bg-white/10 px-2 py-1 text-[11px] hover:bg-white/20 max-md:px-4 max-md:py-3 max-md:text-sm"
-              aria-label={tr('hud.prevAria')}
-              title={tr('hud.prevTitle')}
+              onClick={() => setInfoCollapsed(!infoCollapsed)}
+              className="text-gray-400 hover:text-white max-md:-my-2.5 max-md:-mx-1.5 max-md:flex max-md:h-11 max-md:w-11 max-md:shrink-0 max-md:items-center max-md:justify-center"
+              aria-expanded={!infoCollapsed}
+              aria-label={tr(infoCollapsed ? 'hud.infoExpandAria' : 'hud.infoCollapseAria')}
             >
-              ←
+              {infoCollapsed ? '▸' : '▾'}
             </button>
-            <span className="text-[10px] text-gray-400 max-md:text-xs">
-              {scopeCyclePositionLabel(cycleScope, selected.id)}
-            </span>
             <button
               type="button"
-              onClick={() => cycleScopeBody(1)}
-              className="rounded bg-white/10 px-2 py-1 text-[11px] hover:bg-white/20 max-md:px-4 max-md:py-3 max-md:text-sm"
-              aria-label={tr('hud.nextAria')}
-              title={tr('hud.nextTitle')}
+              onClick={() => selectBody(null)}
+              className="text-gray-400 hover:text-white max-md:-my-2.5 max-md:-mx-1.5 max-md:flex max-md:h-11 max-md:w-11 max-md:shrink-0 max-md:items-center max-md:justify-center"
+              aria-label={tr('hud.infoCloseAria')}
             >
-              →
+              ✕
             </button>
           </span>
+        </div>
+        {/* 中间信息区：grid-rows 过渡实现平滑收起；展开时超高（>70vh
+            扣除固定区）出现细窄滚动条（hud-scroll，globals.css） */}
+        <div
+          className={`grid min-h-0 transition-[grid-template-rows] duration-300 ${
+            infoCollapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
+          }`}
+        >
+          <div
+            className={`hud-scroll min-h-0 ${
+              infoCollapsed ? 'overflow-hidden' : 'overflow-y-auto overscroll-contain pr-1'
+            }`}
+          >
+            {/* 类型行/标签列经 catalogText 直映射；值行留中文（B3 豁免登记） */}
+            <p className="mb-2 text-[11px] text-gray-400 max-md:text-sm">
+              {localizeCatalogText(locale, selected.typeZh)}
+            </p>
+            <dl className="space-y-1 text-gray-300">
+              {selected.lines.map((line, index) => (
+                // key 含序号：不同来源行可能同 label（防 React 同 key 复用串卡）
+                <div key={`${index}-${line.label}`} className="flex justify-between gap-2">
+                  <dt className="shrink-0">{localizeCatalogText(locale, line.label)}</dt>
+                  <dd className="text-right">{line.value}</dd>
+                </div>
+              ))}
+              {/* S3 §4.4：太阳活动周期状态行（第 N 周期 · 相位名 · 黑子相对数） */}
+              {selected.id === 'sun' && cycleLine && (
+                <div key={cycleLine.label} className="flex justify-between gap-2">
+                  <dt className="shrink-0 text-amber-300/90">
+                    {localizeCatalogText(locale, cycleLine.label)}
+                  </dt>
+                  <dd className="text-right text-amber-200/90">{cycleLine.value}</dd>
+                </div>
+              )}
+              {/* S2 §4.5：太阳当前活动事件行（耀斑级别/CME 速度/平静） */}
+              {selected.id === 'sun' &&
+                sunActivityStatusLines(
+                  activeSolarFlare
+                    ? { class: activeSolarFlare.flareClass, magnitude: activeSolarFlare.magnitude }
+                    : null,
+                  activeCme
+                    ? { speedKmS: activeCme.speedKmS, earthDirected: activeCme.earthDirected }
+                    : null,
+                  locale,
+                ).map((line) => (
+                  <div key={line.label} className="flex justify-between gap-2">
+                    <dt className="shrink-0 text-orange-300/90">
+                      {localizeCatalogText(locale, line.label)}
+                    </dt>
+                    <dd className="text-right text-orange-200/90">{line.value}</dd>
+                  </div>
+                ))}
+            </dl>
+            {/* S2 §4.1：剖面模式入口（信息面板侧） */}
+            {selected.id === 'sun' && (
+              <button
+                type="button"
+                onClick={() => setSunCutawayMode(!sunCutawayMode)}
+                className={`mt-2 w-full rounded px-2 py-1 text-[11px] max-md:py-3 max-md:text-sm ${
+                  sunCutawayMode
+                    ? 'bg-orange-400/90 text-black hover:bg-orange-300'
+                    : 'bg-white/10 hover:bg-white/20'
+                }`}
+              >
+                🔬 {sunCutawayMode ? tr('hud.cutawayOn') : tr('hud.cutawayOff')}
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="mt-2 flex gap-2 border-t border-white/10 pt-2">
+          {/* R2-5 §5.1-B：域序列内天体补"上一个/下一个"快捷入口
+              （与底部切换控件行为一致，按域路由，快捷键 [ / ]；
+              R3：单成员系统（无卫星行星）position 为 null 时隐藏） */}
+          {scopeCyclePositionLabel(cycleScope, selected.id) !== null && (
+            <span className="ml-auto flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => cycleScopeBody(-1)}
+                className="rounded bg-white/10 px-2 py-1 text-[11px] hover:bg-white/20 max-md:px-4 max-md:py-3 max-md:text-sm"
+                aria-label={tr('hud.prevAria')}
+                title={tr('hud.prevTitle')}
+              >
+                ←
+              </button>
+              <span className="text-[10px] text-gray-400 max-md:text-xs">
+                {scopeCyclePositionLabel(cycleScope, selected.id)}
+              </span>
+              <button
+                type="button"
+                onClick={() => cycleScopeBody(1)}
+                className="rounded bg-white/10 px-2 py-1 text-[11px] hover:bg-white/20 max-md:px-4 max-md:py-3 max-md:text-sm"
+                aria-label={tr('hud.nextAria')}
+                title={tr('hud.nextTitle')}
+              >
+                →
+              </button>
+            </span>
+          )}
+        </div>
+        {/* i18n：dataSource 随 en 目录本地化（含中文的署名已补英文版）；
+            收起态随信息列表一并隐藏，仅保留标题栏与操作按钮区 */}
+        {!infoCollapsed && (
+          <p className="mt-2 border-t border-white/10 pt-2 text-[10px] text-gray-500 max-md:text-xs">
+            {trf('hud.dataSource', { value: selected.dataSource })}
+          </p>
         )}
       </div>
-      {/* i18n：dataSource 随 en 目录本地化（含中文的署名已补英文版）；
-          收起态随信息列表一并隐藏，仅保留标题栏与操作按钮区 */}
-      {!infoCollapsed && (
-        <p className="mt-2 border-t border-white/10 pt-2 text-[10px] text-gray-500 max-md:text-xs">
-          {trf('hud.dataSource', { value: selected.dataSource })}
-        </p>
-      )}
     </div>
   );
 }

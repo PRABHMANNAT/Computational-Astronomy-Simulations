@@ -38,6 +38,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
   const trf = useTf();
   const locale = useLocale();
   const isCompact = useSimulationStore((s) => s.isCompact);
+  const hasSelectedBody = useSimulationStore((s) => s.selectedBodyId !== null);
   const panelOpen = useSimulationStore((s) => s.isCompact ? s.mobilePanel === 'controls' : !s.controlPanelCollapsed);
   const viewLevel = useSimulationStore((s) => s.viewLevel);
   const selectBody = useSimulationStore((s) => s.selectBody);
@@ -97,7 +98,9 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
        M1-3 溢出热修：小屏收窄为视口宽减 2rem，桌面维持 24rem 上限；
        M3：isCompact 下移避让顶部状态条 */
     <div
-      className={`event-notices absolute right-4 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 ${
+      className={`event-notices absolute flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 ${
+        hasSelectedBody && !isCompact ? 'left-1/2 -translate-x-1/2' : 'right-4'
+      } ${
         isCompact ? 'top-[calc(env(safe-area-inset-top)+3.25rem)]' : 'top-24'
       }`}
     >

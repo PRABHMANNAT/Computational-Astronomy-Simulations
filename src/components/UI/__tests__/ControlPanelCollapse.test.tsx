@@ -31,7 +31,7 @@ describe('ControlPanel 收起/展开', () => {
     render(<ControlPanel />);
     const handle = screen.getByRole('button', { name: '收起控制面板' });
     expect(handle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('Stellar Odyssey')).toBeVisible();
+    expect(screen.getByText('Cosmic Atlas')).toBeVisible();
   });
 
   it('点击把手收起：store 置位、把手切为「展开控制面板」、面板 aria-hidden', () => {
@@ -41,7 +41,7 @@ describe('ControlPanel 收起/展开', () => {
     const handle = screen.getByRole('button', { name: '展开控制面板' });
     expect(handle).toHaveAttribute('aria-expanded', 'false');
     // 面板内容对辅助技术隐藏（视觉上向左平移出屏，组件不卸载）
-    expect(screen.getByText('Stellar Odyssey').closest('[aria-hidden]')).toHaveAttribute(
+    expect(screen.getByText('Cosmic Atlas').closest('[aria-hidden]')).toHaveAttribute(
       'aria-hidden',
       'true',
     );

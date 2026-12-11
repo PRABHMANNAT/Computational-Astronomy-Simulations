@@ -10,6 +10,7 @@
 ### Improved
 
 - Renamed the interface Cosmic Atlas and clarified automatic tour controls.
+- Redesigned event and lab buttons, tour status, and selected-object actions with new icons.
 
 - Made demos, close-ups, tours, and observatory visits available without limits and removed support and partnership controls.
 

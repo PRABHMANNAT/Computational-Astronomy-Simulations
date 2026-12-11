@@ -16,7 +16,7 @@ it('allows demos after an old quota has been exhausted', () => {
   }
   render(<ControlPanel />);
   expect(screen.queryByText(/free demos left|free demos are used up/i)).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: /trigger solar flare/i }));
+  fireEvent.click(screen.getByRole('button', { name: /show a solar flare/i }));
   expect(useSimulationStore.getState().activeSolarFlare).not.toBeNull();
 });
 
