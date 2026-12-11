@@ -8,6 +8,24 @@ Cosmic Atlas 是由 Prabhmannat Singh 维护的交互式三维天文可视化项
 
 [观看演示视频](docs/media/cosmic-atlas-tour.mp4) · [地球](docs/media/cosmic-earth.png) · [太阳系](docs/media/cosmic-solar-system.png) · [银河系](docs/media/cosmic-galaxy.png) · [实验室](docs/media/cosmic-lab.png) · [天体观察站](docs/media/cosmic-observatory.png)
 
+## 宇宙远景与星系影像
+
+以下截图展示模拟中的本星系群和周围的大尺度结构：
+
+![Cosmic Atlas 宇宙远景](docs/media/cosmic-universe-wide.png)
+
+下列星系为观测影像；互动场景为可视化模拟。
+
+| 仙女座星系（M31） | 三角座星系（M33） |
+| --- | --- |
+| ![仙女座星系红外影像](public/images/gallery/target/m31.jpg) | ![三角座星系红外影像](public/images/gallery/target/m33.jpg) |
+| [NASA/JPL-Caltech](https://images.nasa.gov/details/PIA26276) | [NASA/JPL-Caltech](https://images.nasa.gov/details/PIA11970) |
+
+| 大麦哲伦星云 | 小麦哲伦星云 |
+| --- | --- |
+| ![大麦哲伦星云红外影像](public/images/gallery/target/lmc.jpg) | ![小麦哲伦星云复合影像](public/images/gallery/target/smc.jpg) |
+| [NASA/JPL-Caltech/STScI](https://images.nasa.gov/details/PIA07136) | [ESA/NASA/JPL-Caltech/CSIRO/NANTEN2/C. Clark (STScI)](https://images.nasa.gov/details/PIA25164) |
+
 ## 主要功能
 
 - 四层级三维视角、天体轨道、缩放与跟随。

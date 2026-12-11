@@ -20,6 +20,26 @@ Cosmic Atlas is an interactive 3D astronomy experience built with Next.js, React
 
 [View the Body Observatory screenshot](docs/media/cosmic-observatory.png)
 
+### A wider view
+
+The universe view brings the Local Group and large-scale structures into one scene:
+
+![Zoomed-out view of the Local Group and the surrounding universe in Cosmic Atlas](docs/media/cosmic-universe-wide.png)
+
+### Galaxies to explore
+
+The observatory gallery also includes these astronomical images. The images below are observations, while the interactive scenes are visualizations.
+
+| Andromeda Galaxy (M31) | Triangulum Galaxy (M33) |
+| --- | --- |
+| ![Infrared image of the Andromeda Galaxy](public/images/gallery/target/m31.jpg) | ![Infrared image of the Triangulum Galaxy](public/images/gallery/target/m33.jpg) |
+| [NASA/JPL-Caltech](https://images.nasa.gov/details/PIA26276) | [NASA/JPL-Caltech](https://images.nasa.gov/details/PIA11970) |
+
+| Large Magellanic Cloud | Small Magellanic Cloud |
+| --- | --- |
+| ![Infrared image of the Large Magellanic Cloud](public/images/gallery/target/lmc.jpg) | ![Composite image of the Small Magellanic Cloud](public/images/gallery/target/smc.jpg) |
+| [NASA/JPL-Caltech/STScI](https://images.nasa.gov/details/PIA07136) | [ESA/NASA/JPL-Caltech/CSIRO/NANTEN2/C. Clark (STScI)](https://images.nasa.gov/details/PIA25164) |
+
 ## Explore
 
 - **Four scales:** move between planet, Solar System, galaxy, and universe views using the control panel or keyboard shortcuts.

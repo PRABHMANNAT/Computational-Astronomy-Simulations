@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Added a wide universe screenshot and a credited galaxy image gallery to the project guide.
+
 - Shortened and compressed the recorded project tour and its animated preview for faster playback.
 
 - Updated the project guide with a recorded tour, current screenshots, setup instructions, and attribution.
