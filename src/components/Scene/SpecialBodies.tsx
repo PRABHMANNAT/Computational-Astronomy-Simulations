@@ -629,6 +629,23 @@ function NebulaPuffCloud({
   );
 }
 
+// Lay out labels in screen space so nearby objects do not obscure one another.
+const visibleBodyLabels = new Set<HTMLElement>();
+let labelLayoutTimer: ReturnType<typeof setInterval> | undefined;
+
+function layoutBodyLabels(): void {
+  const occupied: DOMRect[] = [];
+  for (const label of visibleBodyLabels) {
+    const bounds = label.getBoundingClientRect();
+    const overlaps = occupied.some((other) =>
+      bounds.left < other.right + 4 && bounds.right > other.left - 4 &&
+      bounds.top < other.bottom + 4 && bounds.bottom > other.top - 4,
+    );
+    label.style.visibility = overlaps ? 'hidden' : 'visible';
+    if (!overlaps && bounds.width > 0 && bounds.height > 0) occupied.push(bounds);
+  }
+}
+
 /** 共用：标签 */
 function BodyLabel({
   body,
@@ -637,6 +654,19 @@ function BodyLabel({
   body: SpecialBodyData;
   sizeUnits: number;
 }): JSX.Element | null {
+  const labelRef = useRef<HTMLSpanElement | null>(null);
+  const setLabelRef = useCallback((label: HTMLSpanElement | null) => {
+    if (labelRef.current) visibleBodyLabels.delete(labelRef.current);
+    labelRef.current = label;
+    if (label) visibleBodyLabels.add(label);
+    if (visibleBodyLabels.size > 0) {
+      if (!labelLayoutTimer) labelLayoutTimer = setInterval(layoutBodyLabels, 250);
+      layoutBodyLabels();
+    } else if (labelLayoutTimer) {
+      clearInterval(labelLayoutTimer);
+      labelLayoutTimer = undefined;
+    }
+  }, []);
   const showLabels = useSimulationStore((s) => s.showLabels);
   const inRange = useSimulationStore(
     (s) => s.continuousLevel > 2.5 && s.continuousLevel < 3.9,
@@ -652,7 +682,8 @@ function BodyLabel({
       isHeliopauseNearFocusId(s.followBodyId) ||
       isHeliopauseNearFocusId(s.flyToBodyId),
   );
-  if (!showLabels || !inRange || focused) return null;
+  const visible = showLabels && inRange && !focused;
+  if (!visible) return null;
   return (
     // R3-4：近距反向缩放钳制（非焦点标签只钳制不隐藏，焦点隐藏 R2-7 保留）
     <ClampedHtmlLabel
@@ -660,7 +691,7 @@ function BodyLabel({
       distanceFactor={2600}
       style={{ pointerEvents: "none" }}
     >
-      <span className="whitespace-nowrap rounded bg-black/40 px-1.5 py-0.5 text-xs text-sky-200/90">
+      <span ref={setLabelRef} className="scene-body-label">
         <BodyNameText body={body} />
       </span>
     </ClampedHtmlLabel>

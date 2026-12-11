@@ -109,7 +109,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
         <div className="rounded-lg border border-emerald-400/40 bg-space-panel p-3 text-xs backdrop-blur max-md:text-sm">
           <div className="flex items-center justify-between gap-2">
             <p className="text-gray-200">
-              💡 {tr('hud.gTipPrefix')}{' '}
+              {tr('hud.gTipPrefix')}{' '}
               <span className="font-semibold text-emerald-300">G</span>{' '}
               {tr('hud.gTipMiddle')}
               <span className="text-emerald-300">{tr('hud.gTipHighlight')}</span>
@@ -129,7 +129,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
             onClick={toggleGalacticFrameMode}
             className="mt-2 rounded bg-emerald-400/90 px-2 py-1 text-black hover:bg-emerald-300 max-md:px-3 max-md:py-3"
           >
-            🌀 {tr('hud.gTipNow')}
+            {tr('hud.gTipNow')}
           </button>
         </div>
       )}
@@ -139,7 +139,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
         <div className="rounded-lg border border-sky-400/40 bg-space-panel p-3 text-xs backdrop-blur max-md:text-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-sky-300 max-md:text-base">
-              🌌 {tr('hud.mergerTitle')}
+              {tr('hud.mergerTitle')}
             </p>
             <button
               type="button"
@@ -174,7 +174,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
         <div className="rounded-lg border border-amber-400/40 bg-space-panel p-3 text-xs backdrop-blur max-md:text-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-amber-300 max-md:text-base">
-              💥 {tr('hud.snTitle')}
+              {tr('hud.snTitle')}
             </p>
             <button
               type="button"
@@ -201,7 +201,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
               }}
               className="rounded bg-amber-400/90 px-2 py-1 text-black hover:bg-amber-300 max-md:px-3 max-md:py-3"
             >
-              🚀 {tr('hud.flyBtn')}
+              {tr('hud.flyBtn')}
             </button>
             <button
               type="button"
@@ -224,7 +224,6 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
         <div className="rounded-lg border border-orange-400/40 bg-space-panel p-3 text-xs backdrop-blur max-md:text-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-orange-300 max-md:text-base">
-              ☀️{' '}
               {trf('hud.flareTitle', {
                 cls: solarFlareNoticeInfo.flareClass,
                 mag: solarFlareNoticeInfo.magnitude.toFixed(1),
@@ -256,7 +255,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
               }}
               className="rounded bg-orange-400/90 px-2 py-1 text-black hover:bg-orange-300 max-md:px-3 max-md:py-3"
             >
-              🚀 {tr('hud.flyBtn')}
+              {tr('hud.flyBtn')}
             </button>
             <button
               type="button"
@@ -278,7 +277,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
         <div className="rounded-lg border border-rose-400/40 bg-space-panel p-3 text-xs backdrop-blur max-md:text-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-rose-300 max-md:text-base">
-              🌊 {trf('hud.cmeTitle', { speed: Math.round(cmeNoticeInfo.speedKmS) })}
+              {trf('hud.cmeTitle', { speed: Math.round(cmeNoticeInfo.speedKmS) })}
             </p>
             <button
               type="button"
@@ -308,7 +307,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
               }}
               className="rounded bg-rose-400/90 px-2 py-1 text-black hover:bg-rose-300 max-md:px-3 max-md:py-3"
             >
-              🚀 {tr('hud.flyBtn')}
+              {tr('hud.flyBtn')}
             </button>
           </div>
         </div>
@@ -319,7 +318,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
         <div className="rounded-lg border border-emerald-400/40 bg-space-panel p-3 text-xs backdrop-blur max-md:text-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-emerald-300 max-md:text-base">
-              🌌 {tr('hud.cmeArrivalTitle')}
+              {tr('hud.cmeArrivalTitle')}
             </p>
             <button
               type="button"
@@ -340,7 +339,7 @@ export function EventNoticeColumn({ mergerCard }: EventNoticeColumnProps): JSX.E
               }}
               className="rounded bg-emerald-400/90 px-2 py-1 text-black hover:bg-emerald-300 max-md:px-3 max-md:py-3"
             >
-              🚀 {tr('hud.flyEarthBtn')}
+              {tr('hud.flyEarthBtn')}
             </button>
           </div>
         </div>

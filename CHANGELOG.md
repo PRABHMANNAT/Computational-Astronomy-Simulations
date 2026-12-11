@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Refined event notifications and reduced overlap between celestial labels.
+
 - Added readable object profiles with catalog facts and matching repository images where available.
 
 - Refined the help panel, object actions, view controls, sliders, and Astronomy Lab.
