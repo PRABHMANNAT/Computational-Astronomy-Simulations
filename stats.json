@@ -1,0 +1,17 @@
+{
+  "start": "2026-07-12",
+  "end": "2026-12-11",
+  "window": "auto",
+  "cropped": true,
+  "firstActive": "2026-07-18",
+  "lastActive": "2026-12-11",
+  "total": 72,
+  "max": 38,
+  "busiest": {
+    "date": "2026-12-11",
+    "count": 38
+  },
+  "activeDays": 2,
+  "longest": 1,
+  "current": 1
+}
