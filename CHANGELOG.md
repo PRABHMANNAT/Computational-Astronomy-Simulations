@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Simplified object profiles with short descriptions, optional imagery, and Wikipedia links.
+
 - Refined event notifications and reduced overlap between celestial labels.
 
 - Added readable object profiles with catalog facts and matching repository images where available.

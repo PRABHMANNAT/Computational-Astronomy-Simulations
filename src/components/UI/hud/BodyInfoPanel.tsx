@@ -10,14 +10,25 @@ import { scopeCyclePositionLabel } from '@/utils/cycleScopes';
 import { sunActivityStatusLines } from '@/utils/solarActivity';
 
 const PROFILE_IMAGES: Readonly<Record<string, string>> = {
-  sun: '/textures/2k_sun.jpg', mercury: '/textures/2k_mercury.jpg',
-  venus: '/textures/2k_venus_atmosphere.jpg', earth: '/textures/2k_earth_daymap.jpg',
-  mars: '/textures/2k_mars.jpg', jupiter: '/textures/2k_jupiter.jpg',
-  saturn: '/textures/2k_saturn.jpg', uranus: '/textures/2k_uranus.jpg',
-  neptune: '/textures/2k_neptune.jpg', moon: '/textures/2k_moon.jpg',
-  pluto: '/textures/2k_pluto.jpg', ceres: '/textures/2k_ceres.jpg',
-  m31: '/data/galaxy-maps/m31-color.png', m33: '/data/galaxy-maps/m33-color.png',
-  lmc: '/data/galaxy-maps/lmc-color.png', smc: '/data/galaxy-maps/smc-color.png',
+  earth: '/textures/2k_earth_daymap.jpg',
+  jupiter: '/textures/2k_jupiter.jpg',
+  saturn: '/textures/2k_saturn.jpg',
+  m31: '/data/galaxy-maps/m31-color.png',
+};
+
+const PROFILE_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  sun: 'The star at the center of our solar system, powering it with light and heat.',
+  mercury: 'The smallest planet in our solar system and the closest to the Sun.',
+  venus: 'A rocky planet with a dense atmosphere and an exceptionally hot surface.',
+  earth: 'Our home planet, with liquid water on its surface and a protective atmosphere.',
+  mars: 'A rocky world known for its dusty red surface, volcanoes, and ancient river valleys.',
+  jupiter: 'The largest planet in our solar system, a gas giant with a turbulent atmosphere.',
+  saturn: 'A gas giant surrounded by a vast system of icy rings.',
+  uranus: 'An ice giant that rotates on its side and has a faint ring system.',
+  neptune: 'A distant ice giant with a deep blue atmosphere and powerful winds.',
+  moon: 'Earth’s natural satellite, whose gravity helps drive ocean tides.',
+  pluto: 'A dwarf planet in the Kuiper Belt, beyond Neptune.',
+  ceres: 'A dwarf planet and the largest object in the asteroid belt.',
 };
 
 /** M3：移动版底部半屏卡下滑关闭的触发位移阈值（px） */
@@ -129,7 +140,7 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
           onTouchEnd={isCompact ? handleTouchEnd : undefined}
         >
           {/* 标题：zh 中英并列、en 仅英文（hud.bodyTitle + displayBodyName 口径） */}
-          <h3 className="text-sm font-semibold text-space-accent max-md:text-base">
+          <h3 className="text-sm font-medium text-gray-100">
             {trf('hud.bodyTitle', { nameZh: selected.nameZh, nameEn: selected.name })}
           </h3>
           <span className="flex shrink-0 items-center gap-2 max-md:gap-4">
@@ -165,26 +176,11 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
               infoCollapsed ? 'overflow-hidden' : 'overflow-y-auto overscroll-contain pr-1'
             }`}
           >
-            <div className="object-profile">
-              {PROFILE_IMAGES[selected.id] ? (
-                <div className="object-profile-image" style={{ backgroundImage: `url(${PROFILE_IMAGES[selected.id]})` }} role="img" aria-label={`Repository image of ${selected.name}`} />
-              ) : (
-                <div className="object-profile-placeholder" aria-label="No repository image available">
-                  <span className="cosmic-icon cosmic-icon-lab" aria-hidden="true" />
-                  <span>Image unavailable</span>
-                </div>
-              )}
-              <div className="object-profile-caption">
-                <span>OBJECT PROFILE</span>
-                <strong>{selected.name}</strong>
-                <p>{localizeCatalogText(locale, selected.typeZh)}</p>
-              </div>
-            </div>
-            <p className="profile-facts-heading">At a glance</p>
-            {/* 类型行/标签列经 catalogText 直映射；值行留中文（B3 豁免登记） */}
-            <p className="mb-2 text-[11px] text-gray-400 max-md:text-sm">
-              {localizeCatalogText(locale, selected.typeZh)}
+            <p className="profile-description">
+              {PROFILE_DESCRIPTIONS[selected.id] ??
+                `${localizeCatalogText(locale, selected.typeZh)}. ${selected.lines[0] ? `${localizeCatalogText(locale, selected.lines[0].label)}: ${selected.lines[0].value}.` : ''}`}
             </p>
+            <p className="profile-facts-heading">At a glance</p>
             <dl className="profile-facts space-y-1 text-gray-300">
               {selected.lines.map((line, index) => (
                 // key 含序号：不同来源行可能同 label（防 React 同 key 复用串卡）
@@ -221,6 +217,20 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
                   </div>
                 ))}
             </dl>
+            {PROFILE_IMAGES[selected.id] && (
+              <figure className="profile-image-wrap">
+                <img src={PROFILE_IMAGES[selected.id]} alt={`${selected.name} surface or survey map`} />
+                <figcaption>Map from the project’s image assets</figcaption>
+              </figure>
+            )}
+            <a
+              href={`https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(selected.name)}&go=Go`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="profile-wikipedia"
+            >
+              Explore on Wikipedia <span aria-hidden="true">↗</span>
+            </a>
             {/* S2 §4.1：剖面模式入口（信息面板侧） */}
             {selected.id === 'sun' && (
               <button
