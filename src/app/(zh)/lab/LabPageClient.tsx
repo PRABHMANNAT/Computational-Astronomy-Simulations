@@ -62,7 +62,7 @@ export default function LabPage(): JSX.Element {
         <footer className="mt-12 pb-6 text-center text-xs text-gray-500">
           <Link
             href="/"
-            className="text-space-accent hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-2"
+            className="lab-back"
           >
             {tr('lab.backToApp')}
           </Link>
