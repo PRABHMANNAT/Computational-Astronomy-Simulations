@@ -247,22 +247,6 @@ function ControlPanelSections(): JSX.Element {
     eventDemoEnabled('supernova', s.viewLevel),
   );
   const mergerDemoInScope = useSimulationStore((s) => eventDemoEnabled('merger', s.viewLevel));
-  // U2-3 演示限次 gate（叠加条件，eventDemoEnabled 域校验零改动）：
-  // 无权益时四类手动演示共用每日配额。配额尽 → 按钮锁态样式（🔒 + 置灰
-  // 视觉）但保持可点击——点击经 requestDemoEvent gate 弹配额版锁定提示
-  // （含「前往解锁」），与巡游控件锁态同形态（U5 用户反馈：静默置灰
-  // 断掉解锁引导链路）；配额行同步改为「已用完 + 查看解锁方案」链接。
-  // 渲染纯度纪律：剩余次数/剩余天数读 store 派生字段，渲染期零时钟调用
-  const entitlement = useSimulationStore((s) => s.entitlement);
-  const requestDemoEvent = useSimulationStore((s) => s.requestDemoEvent);
-  const demoRemaining = useSimulationStore((s) => s.demoRemainingToday);
-  // A3：demo 限免窗口期内配额尽锁态随 gate 结果解除（演示不计次，
-  // 消费派生布尔，渲染期零时钟纪律）
-  const remoteDemoFreeActive = useSimulationStore((s) => s.remoteDemoFreeActive);
-  const demoQuotaExhausted =
-    entitlement === null && demoRemaining === 0 && !remoteDemoFreeActive;
-  // 配额锁态 tooltip（复用配额版锁定提示正文，BodyCycleSwitcher 同形态）
-
   // R3-8：视角专属选项可见性判定（单一事实来源 panelScopes 注册表）
   const visible = (id: PanelOptionId): boolean => panelOptionVisible(id, viewLevel);
   // 无可用演示按钮时"动态事件演示"分区标题一并隐藏（当前四视角各有
@@ -273,23 +257,19 @@ function ControlPanelSections(): JSX.Element {
   // U2-3：四类手动演示统一先过配额申请（有权益直通；自动触发路径
   // 不经这些 handler，零改动零计次）
   const handleSupernovaDemo = (): void => {
-    if (!requestDemoEvent()) return;
     const params = rollSupernovaParams();
     triggerSupernova(params.positionLy, params.massSun, SN_DEFAULT_DURATION_SEC);
   };
 
   const handleFlareDemo = (): void => {
-    if (!requestDemoEvent()) return;
     triggerSolarFlare(rollFlareParams(useSimulationStore.getState().simDays));
   };
 
   const handleCmeDemo = (): void => {
-    if (!requestDemoEvent()) return;
     triggerCme(rollCmeParams(useSimulationStore.getState().simDays));
   };
 
   const handleMergerDemo = (): void => {
-    if (!requestDemoEvent()) return;
     startMergePreview();
   };
 
@@ -621,16 +601,7 @@ function ControlPanelSections(): JSX.Element {
           <h2 className="mb-2 text-xs text-gray-400 max-md:text-sm">
             {tr('controlPanel.demoSection')}
           </h2>
-          {/* U2-3：免费态显示当日剩余演示次数（有权益不限次不显示）；
-              配额尽改为解锁引导行（文案 + /unlock 链接） */}
-          {entitlement === null && (
-            <p className="mb-2 text-[10px] text-gray-500 max-md:text-xs">
-              {demoQuotaExhausted
-                ? "Today's free demos are used up. Come back tomorrow."
-                : trf('unlock.demoQuotaRemaining', { count: demoRemaining })}
-            </p>
-          )}
-          {visible('supernovaDemo') && !demoQuotaExhausted && (
+          {visible('supernovaDemo') && (
             <button
               type="button"
               onClick={handleSupernovaDemo}
@@ -648,7 +619,7 @@ function ControlPanelSections(): JSX.Element {
             </button>
           )}
           {/* 太阳耀斑/CME 手动演示（S2 §4.3-2/3 触发方式） */}
-          {visible('flareDemo') && !demoQuotaExhausted && (
+          {visible('flareDemo') && (
             <button
               type="button"
               onClick={handleFlareDemo}
@@ -670,7 +641,7 @@ function ControlPanelSections(): JSX.Element {
                   : tr('controlPanel.flareTrigger')}
             </button>
           )}
-          {visible('cmeDemo') && !demoQuotaExhausted && (
+          {visible('cmeDemo') && (
             <button
               type="button"
               onClick={handleCmeDemo}
@@ -692,11 +663,11 @@ function ControlPanelSections(): JSX.Element {
           {/* 银河系—仙女座碰撞合并快进预览（可选需求 3.1.3） */}
           {visible('mergerDemo') && (
             <>
-              {!demoQuotaExhausted && <button
+              <button
                 type="button"
                 onClick={handleMergerDemo}
                 disabled={mergePreviewActive || !mergerDemoInScope}
-                  className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
+                className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
                   mergePreviewActive || !mergerDemoInScope
                     ? 'cursor-not-allowed bg-white/5 text-gray-500'
                     : 'bg-sky-400/20 text-sky-200 hover:bg-sky-400/30'
@@ -706,7 +677,7 @@ function ControlPanelSections(): JSX.Element {
                 {mergePreviewActive
                   ? tr('controlPanel.mergerActive')
                   : tr('controlPanel.mergerTrigger')}
-              </button>}
+              </button>
               {mergePreviewReturnSimDays !== null && !mergePreviewActive && (
                 <button
                   type="button"

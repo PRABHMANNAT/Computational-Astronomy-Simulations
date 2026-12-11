@@ -70,25 +70,12 @@ export function BodyCycleSwitcher(): JSX.Element | null {
   const cycleScopeBody = useSimulationStore((s) => s.cycleScopeBody);
   // 黑子群/日珥科普卡片（HudInfo，底部居中弹出）可见时上移让位，避免重叠
   const selectedSolarFeature = useSimulationStore((s) => s.selectedSolarFeature);
-  // U2-3：L3/L4 巡游为支持者专属——无权益时按钮置灰 + 锁标 + tooltip；
-  // 保持可点击（点击经 cycleScopeBody gate 弹锁定提示，非静默禁用）。
-  // A3：tour 限免窗口期内锁标随 gate 结果消失（消费派生布尔，渲染期
-  // 零时钟纪律；窗口跨界 ≤30s 显隐宽限登记于 store）
-  const cycleLocked = useSimulationStore(
-    (s) =>
-      (s.cycleScope === 'galaxy' || s.cycleScope === 'universe') &&
-      s.entitlement === null &&
-      !s.remoteTourFreeActive,
-  );
   const { scope, name, position, cycleEnabled } = useCycleCurrentBody();
 
   // M3-3：移动布局由底部标签栏承载巡游入口
   if (isCompact) return null;
 
-  const cycleButtonClass = cycleLocked
-    ? 'rounded bg-white/5 px-2 py-1 text-gray-500 hover:bg-white/10'
-    : 'rounded bg-white/10 px-2 py-1 hover:bg-white/20';
-  const lockedTooltip = cycleLocked ? tr('unlock.cycleLockedTooltip') : undefined;
+  const cycleButtonClass = 'rounded bg-white/10 px-2 py-1 hover:bg-white/20';
 
   return (
     <div
@@ -96,15 +83,14 @@ export function BodyCycleSwitcher(): JSX.Element | null {
         selectedSolarFeature ? 'bottom-64' : 'bottom-5'
       }`}
     >
-      {cycleEnabled && !cycleLocked && (
+      {cycleEnabled && (
         <button
           type="button"
           onClick={() => cycleScopeBody(-1)}
           className={cycleButtonClass}
-          title={lockedTooltip}
           aria-label={tr('bodyCycle.prevAria')}
         >
-          {cycleLocked ? '🔒' : '←'} {tr('bodyCycle.prev')}
+          ← {tr('bodyCycle.prev')}
         </button>
       )}
       <span className="min-w-24 text-center text-sm text-space-accent">
@@ -112,15 +98,14 @@ export function BodyCycleSwitcher(): JSX.Element | null {
         {name}
         {position && <span className="ml-1.5 text-[10px] text-gray-400">{position}</span>}
       </span>
-      {cycleEnabled && !cycleLocked && (
+      {cycleEnabled && (
         <button
           type="button"
           onClick={() => cycleScopeBody(1)}
           className={cycleButtonClass}
-          title={lockedTooltip}
           aria-label={tr('bodyCycle.nextAria')}
         >
-          {tr('bodyCycle.next')} {cycleLocked ? '🔒' : '→'}
+          {tr('bodyCycle.next')} →
         </button>
       )}
       {/* G5 分享此刻（桌面入口）：分隔线 + 追加钮；移动端入口在 BottomTabBar */}

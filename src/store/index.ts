@@ -66,7 +66,7 @@ import { recLog } from '@/utils/devRecLog';
 import { roundTo, simDaysToRealSeconds } from '@/utils/recordingTuning';
 import { MERGE_PREVIEW_DURATION_SEC, mergePreviewSimDays } from '@/utils/universe';
 import { UNLOCK_PUBLIC_KEY_HEX } from '@/data/unlockPublicKey';
-import { FREE_DEMO_DAILY_LIMIT, demoQuotaRemaining, demoQuotaUpdate } from '@/utils/demoQuota';
+import { FREE_DEMO_DAILY_LIMIT, demoQuotaRemaining } from '@/utils/demoQuota';
 import type { DemoQuotaState } from '@/utils/demoQuota';
 import type { UnlockEntitlement } from '@/utils/premiumGate';
 import {
@@ -84,7 +84,6 @@ import type { RevocationListV1 } from '@/utils/revocationList';
 import { tokenRemainingDays, verifyToken } from '@/utils/unlockToken';
 import type { VerifyTokenResult } from '@/utils/unlockToken';
 import {
-  persistDemoQuota,
   persistUnlockToken,
   readStoredDemoQuota,
   readStoredRevocations,
@@ -1187,41 +1186,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
     });
   },
 
-  requestDemoEvent: (nowMs = Date.now()) => {
-    const state = get();
-    // 有权益不限次（entitlementTick 维护 entitlement 时效，见字段登记）
-    if (state.entitlement !== null) {
-      // dev 录制诊断：权益直通（devRecLog：未启用/生产态 no-op）
-      recLog('gate.demoQuota', { entitled: true, allowed: true });
-      return true;
-    }
-    // A3：demo 限免窗口期内放行不计次（观察站免费期同口径，配额零触碰）
-    if (remoteFreeScheduleActive(state.remoteGateConfig.demo, nowMs)) {
-      recLog('gate.demoQuota', { freeWindow: true, allowed: true });
-      return true;
-    }
-    const result = demoQuotaUpdate(
-      state.demoQuota,
-      nowMs,
-      state.remoteGateConfig.demo?.dailyLimit,
-    );
-    recLog('gate.demoQuota', {
-      used: result.state.used,
-      remaining: result.remaining,
-      allowed: result.allowed,
-    });
-    persistDemoQuota(result.state);
-    if (result.allowed) {
-      set({ demoQuota: result.state, demoRemainingToday: result.remaining });
-      return true;
-    }
-    set({
-      demoQuota: result.state,
-      demoRemainingToday: 0,
-      lockedHint: { context: 'quota', bodyId: null },
-    });
-    return false;
-  },
+  requestDemoEvent: () => true,
 
   reportLockedHint: (context, bodyId) =>
     set((state) => {
@@ -1304,31 +1269,13 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
         // （同 tick 连发会在低层级尺度错误解析高层级目标位置）见
         // utils/kiosk.ts 文件头。
         const s = get();
-        // G2（方案 a）：L3/L4 巡游门控不豁免（裁决 §0.4）——与
-        // cycleScopeBody 巡游 gate 同判据（无权益且 tour 限免窗口未
-        // 生效）时把 galaxy/universe 标记为锁定域，planKioskAdvance
-        // 跳过门控域继续轮转（修复免费用户 kiosk 静默停滞）
-        const gated =
-          s.entitlement === null &&
-          !remoteFreeScheduleActive(s.remoteGateConfig.tour, Date.now());
-        const lockedScopes: readonly CycleScope[] = gated ? ['galaxy', 'universe'] : [];
         const plan = planKioskAdvance(
           s.launch.tour,
           s.cycleScope,
           s.viewLevel,
           s.followBodyId,
-          lockedScopes,
+          [],
         );
-        // 单域 tour=galaxy/universe 被门控 → 已回落太阳系域：KioskBadge
-        // 一次性说明（tour=all 跳过门控域为静默退化，不弹说明——口径
-        // 见 §3 M1 G2）
-        if (
-          gated &&
-          (s.launch.tour === 'galaxy' || s.launch.tour === 'universe') &&
-          !s.kioskGateNoticeShown
-        ) {
-          set({ kioskGateNotice: true, kioskGateNoticeShown: true });
-        }
         if (plan.kind === 'next') {
           s.cycleScopeBody(1);
         } else if (plan.kind === 'anchor') {
@@ -1565,18 +1512,6 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   cycleScopeBody: (direction) =>
     set((state) => {
       const scope = state.cycleScope;
-      // U2-3 巡游 gate：L3/L4 域为支持者专属（kiosk 复用本 action 同受限，
-      // 裁决 §0.4 不豁免）；无权益 → 不切换 + 巡游版锁定提示（不节流——
-      // 显式操作反馈）。L1/L2 域零变化。A3 叠加：tour 限免窗口期内旁路
-      // （action 时刻精确判定；锁标 UI 消费派生 remoteTourFreeActive，
-      // 窗口跨界 ≤30s 显隐宽限登记）。
-      if (
-        (scope === 'galaxy' || scope === 'universe') &&
-        state.entitlement === null &&
-        !remoteFreeScheduleActive(state.remoteGateConfig.tour, Date.now())
-      ) {
-        return { lockedHint: { context: 'cycle' as const, bodyId: null } };
-      }
       const followingInScope =
         state.followBodyId !== null && isScopeCycleBody(scope, state.followBodyId);
       // 跟随域内天体时沿序列切换；未跟随时点击即飞往域记忆天体

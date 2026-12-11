@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Made demos, close-ups, tours, and observatory visits available without limits and removed support and partnership controls.
+
 - Removed unlock promotions and hid controls that are unavailable in the free experience.
 
 - Refined the controls with a dark interface, updated typography, and a new orbital app icon.

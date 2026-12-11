@@ -26,10 +26,6 @@ export function BottomTabBar(): JSX.Element | null {
   const mobilePanel = useSimulationStore((s) => s.mobilePanel);
   const toggleMobilePanel = useSimulationStore((s) => s.toggleMobilePanel);
   const cycleScopeBody = useSimulationStore((s) => s.cycleScopeBody);
-  const cycleLocked = useSimulationStore(
-    (s) => (s.cycleScope === 'galaxy' || s.cycleScope === 'universe') &&
-      s.entitlement === null && !s.remoteTourFreeActive,
-  );
   const { name, position, cycleEnabled } = useCycleCurrentBody();
 
   if (!isCompact) return null;
@@ -53,7 +49,7 @@ export function BottomTabBar(): JSX.Element | null {
           {tr('tabBar.help')}
         </button>
         {/* 巡游区：← 当前天体名 →（与桌面 BodyCycleSwitcher 同源序列） */}
-        {cycleEnabled && !cycleLocked && (
+        {cycleEnabled && (
           <button
             type="button"
             onClick={() => cycleScopeBody(-1)}
@@ -67,7 +63,7 @@ export function BottomTabBar(): JSX.Element | null {
           <span className="w-full truncate text-sm text-space-accent">{name}</span>
           {position && <span className="text-[10px] leading-none text-gray-400">{position}</span>}
         </div>
-        {cycleEnabled && !cycleLocked && (
+        {cycleEnabled && (
           <button
             type="button"
             onClick={() => cycleScopeBody(1)}
@@ -86,16 +82,6 @@ export function BottomTabBar(): JSX.Element | null {
         >
           <span className="text-base">☰</span>
           {tr('tabBar.controls')}
-        </button>
-        <button
-          type="button"
-          onClick={() => toggleMobilePanel('contact')}
-          aria-pressed={mobilePanel === 'contact'}
-          aria-label={tr('tabBar.contactAria')}
-          className={tabClass(mobilePanel === 'contact')}
-        >
-          <span className="text-base">♥</span>
-          {tr('tabBar.contact')}
         </button>
         {/* G5 分享此刻（移动入口）：即时动作而非面板——不占 mobilePanel
             互斥值，单值互斥语义零改动（登记）；h-12 ≥44pt 触控目标 */}

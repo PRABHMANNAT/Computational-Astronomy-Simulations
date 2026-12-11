@@ -1,7 +1,6 @@
 'use client';
 
 import type { JSX } from 'react';
-import { ContactBadge } from '@/components/UI/ContactBadge';
 import { ControlPanel } from '@/components/UI/ControlPanel';
 import { SunLayerCard } from '@/components/UI/hud/SunLayerCard';
 import { useSimulationStore } from '@/store';
@@ -32,14 +31,12 @@ import { useSimulationStore } from '@/store';
  */
 export function LeftColumn(): JSX.Element {
   const isCompact = useSimulationStore((s) => s.isCompact);
-  const collapsed = useSimulationStore((s) => s.controlPanelCollapsed);
 
   if (isCompact) {
     return (
       <>
         <ControlPanel />
         <SunLayerCard />
-        <ContactBadge />
       </>
     );
   }
@@ -50,7 +47,6 @@ export function LeftColumn(): JSX.Element {
       {/* 弹性空隙：占位不拦截交互（继承 pointer-events-none） */}
       <div aria-hidden className="min-h-0 flex-1" />
       <SunLayerCard />
-      {!collapsed && <ContactBadge />}
     </div>
   );
 }
