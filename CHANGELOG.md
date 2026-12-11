@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Shortened and compressed the recorded project tour and its animated preview for faster playback.
+
 - Updated the project guide with a recorded tour, current screenshots, setup instructions, and attribution.
 
 - Added distinct experiment artwork and object-specific observatory images with image credits.
