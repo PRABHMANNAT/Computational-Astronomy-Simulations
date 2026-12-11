@@ -72,15 +72,10 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
                 key={id}
                 className="lab-card flex flex-col"
               >
+                <div className="lab-card-media"><img src="/images/cosmic-gallery.png" alt="" loading="lazy" /><span>SPACE ILLUSTRATION</span></div>
                 <h3 className="text-base font-semibold text-white">
                   {entry.titleKey ? tr(entry.titleKey) : entry.title}
                 </h3>
-                {/* 数据来源署名（豁免惯例：保持原文，不入 i18n 字典） */}
-                {entry.dataSource && (
-                  <p className="mt-2 line-clamp-3 text-[10px] leading-4 text-gray-600">
-                    {tr('lab.dataSourceLabel')}：{entry.dataSource}
-                  </p>
-                )}
                 <Link
                   href={observatoryBodyPath(id)}
                   className="lab-open mt-4 self-start"

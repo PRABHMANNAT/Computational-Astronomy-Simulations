@@ -278,3 +278,11 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 .lab-header h1 { margin-top:0; font-size:clamp(2.4rem,5vw,3.5rem); font-weight:550; letter-spacing:-.04em; }
 .lab-header > p:last-child { margin-top:10px; max-width:580px; font-size:14px; line-height:1.6; }
+
+.lab-grid .lab-card, .observatory-grid .lab-card { overflow:hidden; }
+.lab-card-media { position:relative; height:150px; margin:-22px -22px 18px; background:#101414; overflow:hidden; }
+.lab-card-media img { width:100%; height:100%; object-fit:cover; object-position:center; transition:transform .4s; }
+.lab-card:hover .lab-card-media img { transform:scale(1.04); }
+.lab-card-media span { position:absolute; right:10px; bottom:10px; padding:4px 6px; border-radius:5px; color:#edf4f1; background:#07100dcc; font-size:8px; letter-spacing:.1em; }
+.lab-grid .lab-card:nth-child(4n+1) img, .observatory-grid .lab-card:nth-child(4n+1) img { object-position:left center; }
+.lab-grid .lab-card:nth-child(4n+3) img, .observatory-grid .lab-card:nth-child(4n+3) img { object-position:right center; }
