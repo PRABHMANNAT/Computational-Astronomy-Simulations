@@ -607,13 +607,9 @@ function ControlPanelSections(): JSX.Element {
               type="button"
               onClick={handleSupernovaDemo}
               disabled={activeSupernova !== null || !supernovaDemoInScope}
-              className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
-                activeSupernova || !supernovaDemoInScope
-                  ? 'cursor-not-allowed bg-white/5 text-gray-500'
-                  : 'bg-amber-400/20 text-amber-200 hover:bg-amber-400/30'
-              }`}
+              className="cosmic-action mt-2 w-full"
             >
-              💥{' '}
+              <span className="cosmic-icon cosmic-icon-flare" aria-hidden="true" />
               {activeSupernova
                 ? tr('controlPanel.supernovaActive')
                 : tr('controlPanel.supernovaTrigger')}
@@ -625,13 +621,9 @@ function ControlPanelSections(): JSX.Element {
               type="button"
               onClick={handleFlareDemo}
               disabled={activeSolarFlare !== null || sunCutawayMode || !solarDemoInScope}
-              className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
-                activeSolarFlare || sunCutawayMode || !solarDemoInScope
-                  ? 'cursor-not-allowed bg-white/5 text-gray-500'
-                  : 'bg-orange-400/20 text-orange-200 hover:bg-orange-400/30'
-              }`}
+              className="cosmic-action mt-2 w-full"
             >
-              ☀️{' '}
+              <span className="cosmic-icon cosmic-icon-flare" aria-hidden="true" />
               {activeSolarFlare
                 ? trf('controlPanel.flareActive', {
                     cls: activeSolarFlare.flareClass,
@@ -647,13 +639,9 @@ function ControlPanelSections(): JSX.Element {
               type="button"
               onClick={handleCmeDemo}
               disabled={activeCme !== null || sunCutawayMode || !solarDemoInScope}
-              className={`mt-2 w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
-                activeCme || sunCutawayMode || !solarDemoInScope
-                  ? 'cursor-not-allowed bg-white/5 text-gray-500'
-                  : 'bg-rose-400/20 text-rose-200 hover:bg-rose-400/30'
-              }`}
+              className="cosmic-action mt-2 w-full"
             >
-              🌊{' '}
+              <span className="cosmic-icon cosmic-icon-cme" aria-hidden="true" />
               {activeCme
                 ? trf('controlPanel.cmeActive', { speed: Math.round(activeCme.speedKmS) })
                 : sunCutawayMode
@@ -668,13 +656,9 @@ function ControlPanelSections(): JSX.Element {
                 type="button"
                 onClick={handleMergerDemo}
                 disabled={mergePreviewActive || !mergerDemoInScope}
-                className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
-                  mergePreviewActive || !mergerDemoInScope
-                    ? 'cursor-not-allowed bg-white/5 text-gray-500'
-                    : 'bg-sky-400/20 text-sky-200 hover:bg-sky-400/30'
-                }`}
+                className="cosmic-action mt-2 w-full"
               >
-                ⏩{' '}
+                <span className="cosmic-icon cosmic-icon-tour" aria-hidden="true" />
                 {mergePreviewActive
                   ? tr('controlPanel.mergerActive')
                   : tr('controlPanel.mergerTrigger')}
@@ -685,7 +669,7 @@ function ControlPanelSections(): JSX.Element {
                   onClick={restoreFromMergePreview}
                   className="mt-2 w-full rounded bg-white/10 px-2 py-1.5 text-xs text-gray-200 hover:bg-white/20 max-md:py-3 max-md:text-sm"
                 >
-                  ⏪ {tr('controlPanel.mergerRestore')}
+                  {tr('controlPanel.mergerRestore')}
                 </button>
               )}
             </>
