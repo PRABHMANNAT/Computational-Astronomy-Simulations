@@ -393,7 +393,8 @@ function ControlPanelSections(): JSX.Element {
           step={0.5}
           value={speedMultiplier}
           onChange={(e) => setSpeedMultiplier(Number(e.target.value))}
-          className="mt-2 w-full"
+          className="premium-range mt-2 w-full"
+          style={{ '--range-fill': `${speedMultiplier}%` } as React.CSSProperties}
           aria-label={tr('controlPanel.speedAria')}
         />
       </section>

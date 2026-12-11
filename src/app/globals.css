@@ -174,3 +174,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .help-content details { margin-top: 18px; border-top: 1px solid #ffffff1a; padding-top: 14px; }
 .help-content summary { cursor: pointer; font-weight: 700; color: #f5f8f7; }
 .help-content details p { margin-top: 10px; color: #aab7b3; }
+
+.control-surface input.premium-range { appearance: none; -webkit-appearance: none; height: 32px; background: transparent; cursor: pointer; }
+.control-surface input.premium-range::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background: linear-gradient(to right, #e8f4f1 var(--range-fill), #343d3b var(--range-fill)); }
+.control-surface input.premium-range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5.5px; border: 2px solid #0b0d0d; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #ffffff90; }
+.control-surface input.premium-range::-moz-range-track { height: 5px; border-radius: 999px; background: linear-gradient(to right, #e8f4f1 var(--range-fill), #343d3b var(--range-fill)); }
+.control-surface input.premium-range::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid #0b0d0d; border-radius: 50%; background: #fff; }
+@media (max-width: 767px) { .control-surface input.premium-range { height: 44px; } }
