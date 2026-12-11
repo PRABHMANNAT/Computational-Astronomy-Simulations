@@ -88,11 +88,11 @@ export function ObservatoryHarness({ entry }: ObservatoryHarnessProps): JSX.Elem
       />
 
       {/* 左上：返回导航 + 分享此刻 + 性能 HUD（safe-area 避让；移动端缩宽、来源长文案隐藏） */}
-      <div className="absolute left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] select-none space-y-2 max-sm:max-w-[70vw]">
+      <div className="observatory-hud absolute left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] select-none space-y-2 max-sm:max-w-[70vw]">
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={OBSERVATORY_PAGE_PATH}
-            className="inline-flex min-h-11 items-center rounded-lg bg-black/60 px-3 text-xs text-space-accent backdrop-blur hover:underline"
+            className="observatory-nav"
           >
             ← {tr('lab.observatoryBackToGallery')}
           </a>
@@ -100,9 +100,9 @@ export function ObservatoryHarness({ entry }: ObservatoryHarnessProps): JSX.Elem
           <ShareMomentButton
             context={{ kind: 'observatory', bodyId: entry.bodyId }}
             feedbackPlacement="below"
-            className="inline-flex min-h-11 items-center rounded-lg bg-black/60 px-3 text-xs text-space-accent backdrop-blur hover:underline"
+            className="observatory-nav observatory-nav-secondary"
           >
-            🔗 {tr('share.button')}
+            {tr('share.button')}
           </ShareMomentButton>
         </div>
         <div className="pointer-events-none rounded-lg bg-black/60 px-3 py-2 text-xs text-gray-100 backdrop-blur">
@@ -121,13 +121,6 @@ export function ObservatoryHarness({ entry }: ObservatoryHarnessProps): JSX.Elem
           {previewHasVolumeLayer(entry) && (
             <div>
               {tr('lab.obsHudQuality')}：<span ref={qualityLabelRef}>—</span>
-            </div>
-          )}
-          {entry.dataSource && (
-            <div className="mt-1 max-w-64 text-gray-400 max-sm:hidden">
-              {/* 数据来源署名（豁免惯例：保持原文，不入 i18n 字典）；
-                  移动端隐藏（画廊卡片已展示，防长文案占满小屏） */}
-              {tr('lab.obsHudSource')}：{entry.dataSource}
             </div>
           )}
         </div>
