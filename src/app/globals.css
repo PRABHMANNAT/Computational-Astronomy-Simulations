@@ -233,3 +233,13 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .profile-image-wrap figcaption { padding: 7px 10px; color: #9caaa6; font-size: 10px; }
 .profile-wikipedia { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; border-radius: 9px; padding: 10px 12px; background: #f4f7f6; color: #101719; font-size: 12px; font-weight: 700; }
 .profile-wikipedia:hover { background: #dcece8; }
+
+.display-toggle { position: relative; display: flex; min-height: 34px; align-items: center; gap: 11px; padding: 5px 2px; color: #dbe5e1; cursor: pointer; font-size: 12px; line-height: 1.45; }
+.display-toggle-input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.display-toggle-indicator { position: relative; display: block; width: 19px; height: 19px; flex: 0 0 19px; border: 1px solid #778984; border-radius: 6px; background: #141a19; transition: background .18s, border-color .18s; }
+.display-toggle-input:checked + .display-toggle-indicator { border-color: #d9f1e8; background: #e4f3ee; }
+.display-toggle-input:checked + .display-toggle-indicator::after { content: ''; position: absolute; left: 5px; top: 2px; width: 6px; height: 10px; border: solid #13231e; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.display-toggle-input:focus-visible + .display-toggle-indicator { outline: 2px solid #8bd6c7; outline-offset: 3px; }
+.display-toggle:hover .display-toggle-indicator { border-color: #f1faf7; }
+.display-toggle-label { flex: 1; }
+@media (max-width: 767px) { .display-toggle { min-height: 44px; font-size: 14px; } }

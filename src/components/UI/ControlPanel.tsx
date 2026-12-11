@@ -55,20 +55,15 @@ function PanelToggle({
   noMargin?: boolean;
 }): JSX.Element {
   return (
-    <label
-      className={`${noMargin ? '' : 'mb-1 '}flex items-center gap-2 text-xs max-md:py-2 max-md:text-sm`}
-    >
+    <label className={`display-toggle ${noMargin ? '' : 'mb-1'}`}>
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="peer max-md:absolute max-md:h-0 max-md:w-0 max-md:opacity-0"
+        className="display-toggle-input"
       />
-      <span
-        aria-hidden
-        className="relative hidden h-7 w-12 shrink-0 rounded-full bg-white/20 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-space-accent peer-checked:after:translate-x-5 max-md:inline-block"
-      />
-      {label}
+      <span aria-hidden="true" className="display-toggle-indicator" />
+      <span className="display-toggle-label">{label}</span>
     </label>
   );
 }
@@ -351,13 +346,10 @@ function ControlPanelSections(): JSX.Element {
             type="button"
             onClick={toggleGalacticFrameMode}
             title={tr('controlPanel.galacticFrameTitle')}
-            className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
-              galacticFrameMode === 'galactic-center'
-                ? 'bg-emerald-400/90 text-black hover:bg-emerald-300'
-                : 'bg-white/10 text-gray-200 hover:bg-white/20'
-            }`}
+            aria-pressed={galacticFrameMode === 'galactic-center'}
+            className="cosmic-action w-full"
           >
-            🌀{' '}
+            <span className="cosmic-icon cosmic-icon-tour" aria-hidden="true" />
             {galacticFrameMode === 'galactic-center'
               ? tr('controlPanel.galacticFrameOn')
               : tr('controlPanel.galacticFrameOff')}

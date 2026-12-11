@@ -48,3 +48,13 @@ it('keeps the sound and range controls functional', () => {
   fireEvent.change(screen.getByRole('slider', { name: 'Simulation speed multiplier' }), { target: { value: '4' } });
   expect(useSimulationStore.getState().speedMultiplier).toBe(4);
 });
+it('toggles the galaxy reference frame with an accessible pressed state', () => {
+  useSimulationStore.setState({ locale: 'en', controlPanelCollapsed: false, isCompact: false, viewLevel: 'L3', galacticFrameMode: 'follow' });
+  render(<ControlPanel />);
+  const button = screen.getByRole('button', { name: /fix on the galactic center/i });
+  expect(button).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(button);
+  expect(useSimulationStore.getState().galacticFrameMode).toBe('galactic-center');
+  expect(screen.getByRole('button', { name: /galactic center fixed/i })).toHaveAttribute('aria-pressed', 'true');
+});
+

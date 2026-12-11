@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Refined the galaxy reference-frame button and display checkboxes.
+
 - Simplified object profiles with short descriptions, optional imagery, and Wikipedia links.
 
 - Refined event notifications and reduced overlap between celestial labels.
