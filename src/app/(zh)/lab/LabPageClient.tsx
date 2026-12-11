@@ -21,7 +21,7 @@ export default function LabPage(): JSX.Element {
 
   return (
     <main className="lab-page hud-scroll fixed inset-0 overflow-y-auto bg-space-dark pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] text-gray-200">
-      <div className="relative mx-auto max-w-4xl touch-manipulation">
+      <div className="relative mx-auto max-w-6xl touch-manipulation">
         {/* 顶部：返回主站 + 语言切换（contributors 页同款布局） */}
         <div className="flex items-center justify-between text-xs">
           <Link
@@ -46,13 +46,9 @@ export default function LabPage(): JSX.Element {
               key={entry.labId}
               className="lab-card"
             >
-              <span className="cosmic-icon cosmic-icon-lab" aria-hidden="true" />
+              <span className="lab-card-kicker">EXPLORE</span>
               <h2>{tr(entry.titleKey)}</h2>
               <p className="mt-2 text-xs leading-5 text-gray-400">{tr(entry.descriptionKey)}</p>
-              {/* 数据来源署名（豁免惯例：保持原文，不入 i18n 字典） */}
-              <p className="mt-3 text-[10px] leading-4 text-gray-600">
-                {tr('lab.dataSourceLabel')}：{entry.dataSource}
-              </p>
               <Link
                 href={labScenePath(entry)}
                 className="lab-open mt-4"

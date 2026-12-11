@@ -267,3 +267,11 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .lab-page a.lab-back { display:inline-flex; min-height:48px; align-items:center; justify-content:center; gap:8px; border-radius:10px; padding:0 18px; background:#f2f5f4; color:#101615; font-size:13px; font-weight:650; transition:background .2s, transform .2s; }
 .lab-page a.lab-back:hover { background:#cfded9; transform:translateY(-1px); }
 .lab-page a.lab-back:focus-visible, .lab-page a.lab-open:focus-visible { outline:2px solid #a6e3d3; outline-offset:4px; }
+
+.lab-grid { gap:18px; }
+.lab-grid .lab-card { display:flex; flex-direction:column; min-height:280px; background:#101414; }
+.lab-grid .lab-card h2 { font-size:17px; line-height:1.3; }
+.lab-grid .lab-card .lab-open { align-self:flex-start; margin-top:auto; }
+.lab-card-kicker { color:#9bb4ac; font-size:10px; letter-spacing:.14em; font-weight:600; }
+.lab-open { transition:background .2s, transform .2s; }
+.lab-open:hover { transform:translateY(-1px); }
