@@ -95,7 +95,7 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
         <footer className="mt-12 pb-6 text-center text-xs text-gray-500">
           <Link
             href={LAB_PAGE_PATH}
-            className="text-space-accent hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-2"
+            className="lab-back"
           >
             {tr('lab.backToLab')}
           </Link>
