@@ -26,7 +26,7 @@ export default function LabPage(): JSX.Element {
         <div className="flex items-center justify-between text-xs">
           <Link
             href="/"
-            className="text-space-accent hover:underline max-md:-my-3 max-md:inline-flex max-md:min-h-11 max-md:items-center"
+            className="lab-back"
           >
             ← {tr('lab.backToApp')}
           </Link>
