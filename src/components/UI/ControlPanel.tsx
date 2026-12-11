@@ -421,7 +421,8 @@ function ControlPanelSections(): JSX.Element {
             step={0.01}
             value={audioVolume}
             onChange={(e) => setAudioVolume(Number(e.target.value))}
-            className="w-full"
+            className="premium-range w-full"
+            style={{ '--range-fill': `${audioVolume * 100}%` } as React.CSSProperties}
             aria-label={tr('controlPanel.volumeAria')}
           />
         </div>
