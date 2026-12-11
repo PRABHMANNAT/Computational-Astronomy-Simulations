@@ -32,9 +32,9 @@ import { rollCmeParams, rollFlareParams } from '@/components/CelestialBody/SunAc
  * 免费用户点击即达且细节层不锁定；G11 搜索落地后此入口保留为推荐位
  * 或并入搜索面板（届时再议，登记）。
  */
-const FEATURED_BODIES: readonly { id: string; labelKey: MessageKey; emoji: string }[] = [
-  { id: 'sgr-a-star', labelKey: 'controlPanel.featuredSgrA', emoji: '🕳️' },
-  { id: 'orion-nebula', labelKey: 'controlPanel.featuredOrion', emoji: '🌌' },
+const FEATURED_BODIES: readonly { id: string; labelKey: MessageKey; icon: string }[] = [
+  { id: 'sgr-a-star', labelKey: 'controlPanel.featuredSgrA', icon: 'tour' },
+  { id: 'orion-nebula', labelKey: 'controlPanel.featuredOrion', icon: 'flare' },
 ];
 
 /**
@@ -334,9 +334,10 @@ function ControlPanelSections(): JSX.Element {
               type="button"
               onClick={() => handleFeaturedGo(body.id)}
               aria-label={trf('controlPanel.featuredGoAria', { name: tr(body.labelKey) })}
-              className="block w-full rounded bg-white/10 px-2 py-1.5 text-left text-xs text-gray-200 transition-colors hover:bg-white/20 max-md:py-3 max-md:text-sm"
+              className="cosmic-action w-full"
             >
-              {body.emoji} {tr(body.labelKey)}
+              <span className={`cosmic-icon cosmic-icon-${body.icon}`} aria-hidden="true" />
+              {tr(body.labelKey)}
             </button>
           ))}
         </div>
