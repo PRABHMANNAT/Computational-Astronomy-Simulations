@@ -128,7 +128,7 @@ export function ObservatoryHarness({ entry }: ObservatoryHarnessProps): JSX.Elem
 
       {/* 右侧：观察参数面板（<sm 转底部抽屉，LabControlPanel M4-2 同范式：
           标题栏常显 + ▾/▴ 开合钮，内容随抽屉折叠；桌面侧栏不受影响） */}
-      <div className="hud-scroll absolute right-4 top-4 max-h-[calc(100vh-2rem)] w-64 max-w-[calc(100vw-2rem)] select-none overflow-y-auto rounded-lg bg-black/60 p-3 text-xs text-gray-100 backdrop-blur max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:top-auto max-sm:max-h-[55vh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div className="observatory-panel hud-scroll absolute right-4 top-4 max-h-[calc(100vh-2rem)] w-64 max-w-[calc(100vw-2rem)] select-none overflow-y-auto rounded-lg bg-black/60 p-3 text-xs text-gray-100 backdrop-blur max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:top-auto max-sm:max-h-[55vh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-sky-300">{tr('lab.obsPanelParams')}</h2>
           <button
@@ -160,7 +160,8 @@ export function ObservatoryHarness({ entry }: ObservatoryHarnessProps): JSX.Elem
               <span className="text-gray-400">{exposure.toFixed(2)}</span>
             </div>
             <input
-              className="w-full"
+              className="observatory-range w-full"
+              aria-label={tr('lab.obsPanelExposure')}
               type="range"
               min={0.2}
               max={3}
@@ -203,7 +204,8 @@ export function ObservatoryHarness({ entry }: ObservatoryHarnessProps): JSX.Elem
                 <span className="text-gray-400">{(values[p.key] ?? p.default).toFixed(2)}</span>
               </div>
               <input
-                className="w-full"
+                className="observatory-range w-full"
+                aria-label={p.labelKey ? tr(p.labelKey) : p.label}
                 type="range"
                 min={p.min}
                 max={p.max}
