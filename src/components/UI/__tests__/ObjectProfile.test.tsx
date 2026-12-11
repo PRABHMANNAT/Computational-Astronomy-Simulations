@@ -11,3 +11,11 @@ it('shows a catalog profile and repository imagery for Earth', () => {
   expect(screen.getByText('6,371 km')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /Explore on Wikipedia/i })).toHaveAttribute('href', 'https://en.wikipedia.org/w/index.php?search=Earth&go=Go');
 });
+
+it('gives long catalog facts a readable full-width layout', () => {
+  useSimulationStore.setState({ locale: 'en', selectedBodyId: 'heliopause', isCompact: false });
+  const { container } = render(<BodyInfoPanel cycleLine={null} />);
+  const longFacts = container.querySelectorAll('.profile-fact-long');
+  expect(longFacts.length).toBeGreaterThan(0);
+  expect(Array.from(longFacts).every((fact) => (fact.querySelector('dd')?.textContent?.length ?? 0) > 48)).toBe(true);
+});

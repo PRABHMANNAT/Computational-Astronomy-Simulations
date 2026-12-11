@@ -1,7 +1,7 @@
 'use client';
 
 import type { JSX } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { localizeCatalogText } from '@/i18n';
 import { useLocale, useT, useTf } from '@/hooks/useI18n';
 import { getBodyInfoById } from '@/data/catalog';
@@ -75,8 +75,12 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
   const [infoCollapsed, setInfoCollapsed] = useState(false);
   // M3：下滑关闭手势起点（仅移动版把手/标题区响应）
   const touchStartYRef = useRef<number | null>(null);
+  const detailsRef = useRef<HTMLDivElement | null>(null);
 
   const targetId = selectedBodyId ?? followBodyId ?? anchorBodyId;
+  useEffect(() => {
+    if (detailsRef.current) detailsRef.current.scrollTop = 0;
+  }, [targetId]);
   const selected = getBodyInfoById(targetId, locale) ?? getBodyInfoById('earth', locale);
   if (!selected) return null;
   const showDetails = selectedBodyId !== null &&
@@ -172,6 +176,7 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
           }`}
         >
           <div
+            ref={detailsRef}
             className={`hud-scroll min-h-0 ${
               infoCollapsed ? 'overflow-hidden' : 'overflow-y-auto overscroll-contain pr-1'
             }`}
@@ -184,18 +189,18 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
             <dl className="profile-facts space-y-1 text-gray-300">
               {selected.lines.map((line, index) => (
                 // key 含序号：不同来源行可能同 label（防 React 同 key 复用串卡）
-                <div key={`${index}-${line.label}`} className="flex justify-between gap-2">
-                  <dt className="shrink-0">{localizeCatalogText(locale, line.label)}</dt>
-                  <dd className="text-right">{line.value}</dd>
+                <div key={`${index}-${line.label}`} className={`profile-fact ${line.value.length > 48 ? 'profile-fact-long' : ''}`}>
+                  <dt>{localizeCatalogText(locale, line.label)}</dt>
+                  <dd>{line.value}</dd>
                 </div>
               ))}
               {/* S3 §4.4：太阳活动周期状态行（第 N 周期 · 相位名 · 黑子相对数） */}
               {selected.id === 'sun' && cycleLine && (
-                <div key={cycleLine.label} className="flex justify-between gap-2">
+                <div key={cycleLine.label} className={`profile-fact ${cycleLine.value.length > 48 ? 'profile-fact-long' : ''}`}>
                   <dt className="shrink-0 text-amber-300/90">
                     {localizeCatalogText(locale, cycleLine.label)}
                   </dt>
-                  <dd className="text-right text-amber-200/90">{cycleLine.value}</dd>
+                  <dd className="text-amber-200/90">{cycleLine.value}</dd>
                 </div>
               )}
               {/* S2 §4.5：太阳当前活动事件行（耀斑级别/CME 速度/平静） */}
@@ -209,11 +214,11 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
                     : null,
                   locale,
                 ).map((line) => (
-                  <div key={line.label} className="flex justify-between gap-2">
+                  <div key={line.label} className={`profile-fact ${line.value.length > 48 ? 'profile-fact-long' : ''}`}>
                     <dt className="shrink-0 text-orange-300/90">
                       {localizeCatalogText(locale, line.label)}
                     </dt>
-                    <dd className="text-right text-orange-200/90">{line.value}</dd>
+                    <dd className="text-orange-200/90">{line.value}</dd>
                   </div>
                 ))}
             </dl>
