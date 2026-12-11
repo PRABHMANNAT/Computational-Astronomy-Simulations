@@ -408,11 +408,12 @@ function ControlPanelSections(): JSX.Element {
           <button
             type="button"
             onClick={toggleAudio}
-            className={`rounded px-2 py-1 text-xs max-md:px-3 max-md:py-3 max-md:text-sm ${
-              audioEnabled ? 'bg-space-accent text-black' : 'bg-white/10 hover:bg-white/20'
-            }`}
+            className="audio-toggle"
+            aria-pressed={audioEnabled}
+            aria-label={audioEnabled ? 'Mute sound' : 'Turn sound on'}
           >
-            {audioEnabled ? `🔊 ${tr('controlPanel.audioOn')}` : `🔇 ${tr('controlPanel.audioOff')}`}
+            <span className={`audio-mark ${audioEnabled ? 'audio-mark-on' : ''}`} aria-hidden="true"><i /><i /><i /></span>
+            <span>{audioEnabled ? 'Sound on' : 'Sound off'}</span>
           </button>
           <input
             type="range"

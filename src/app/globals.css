@@ -181,3 +181,11 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .control-surface input.premium-range::-moz-range-track { height: 5px; border-radius: 999px; background: linear-gradient(to right, #e8f4f1 var(--range-fill), #343d3b var(--range-fill)); }
 .control-surface input.premium-range::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid #0b0d0d; border-radius: 50%; background: #fff; }
 @media (max-width: 767px) { .control-surface input.premium-range { height: 44px; } }
+
+.audio-toggle { display: inline-flex; min-width: 104px; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; background: #f4f7f6; color: #101719; font-size: 11px; font-weight: 700; }
+.audio-toggle:hover { background: #dcece8; }
+.audio-mark { display: flex; height: 16px; align-items: center; gap: 2px; opacity: .45; }
+.audio-mark i { display: block; width: 2px; height: 5px; border-radius: 2px; background: currentColor; }
+.audio-mark i:nth-child(2) { height: 13px; }
+.audio-mark i:nth-child(3) { height: 9px; }
+.audio-mark-on { opacity: 1; }
