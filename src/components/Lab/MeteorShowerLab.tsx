@@ -1163,12 +1163,12 @@ export function MeteorShowerLab(): JSX.Element {
       <LabAudioBridge />
 
       {/* 左上：返回实验室 + 条目标题 */}
-      <div className="absolute left-4 top-4 select-none rounded-lg bg-black/60 px-3 py-2 text-xs text-gray-100 backdrop-blur">
-        <Link href={LAB_PAGE_PATH} className="text-space-accent hover:underline">
+      <div className="lab-scene-nav absolute left-4 top-4 select-none">
+        <Link href={LAB_PAGE_PATH} className="lab-scene-back">
           ← {tr('lab.backToLab')}
         </Link>
         {entry && (
-          <div className="mt-1 font-semibold text-sky-300">{tr(entry.titleKey)}</div>
+          <div className="lab-scene-title">{tr(entry.titleKey)}</div>
         )}
       </div>
 

@@ -29,6 +29,19 @@ function renderDrawer(): HTMLElement {
 }
 
 describe("LabPanelDrawer 面板外壳", () => {
+  it("keeps compact controls closed until opened and preserves their contents", () => {
+    render(
+      <LabPanelDrawer compact title="Observation Console" expandLabel="Open controls" collapseLabel="Close controls">
+        <button>Change view</button>
+      </LabPanelDrawer>,
+    );
+    expect(screen.getByRole("button", { name: "Open controls" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: "Change view" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open controls" }));
+    expect(screen.getByRole("button", { name: "Change view" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Close controls" }));
+    expect(screen.queryByRole("button", { name: "Change view" })).not.toBeInTheDocument();
+  });
   it("标题常显，内容默认经 max-sm:hidden 收起（桌面 sm: 起恒展开）", () => {
     renderDrawer();
     const content = screen.getByText("面板内容").parentElement;

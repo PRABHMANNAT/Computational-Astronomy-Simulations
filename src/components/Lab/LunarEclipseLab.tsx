@@ -1572,15 +1572,15 @@ function LunarExperience({
       </Canvas>
 
       {/* 左上：返回实验室 + 条目标题（safe-area 避让，日食同范式） */}
-      <div className="absolute left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] select-none rounded-lg bg-black/60 px-3 py-2 text-xs text-gray-100 backdrop-blur">
+      <div className="lab-scene-nav absolute left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] select-none">
         <Link
           href={LAB_PAGE_PATH}
-          className="text-space-accent hover:underline"
+          className="lab-scene-back"
         >
           ← {tr("lab.backToLab")}
         </Link>
         {entry && (
-          <div className="mt-1 font-semibold text-sky-300 max-sm:hidden">
+          <div className="lab-scene-title max-sm:hidden">
             {tr(entry.titleKey)}
           </div>
         )}
@@ -1590,6 +1590,7 @@ function LunarExperience({
           <sm 转底部抽屉（M6-2：共享外壳 LabPanelDrawer——标题栏常显 +
           ▾/▴ 开合钮 44pt + aria-expanded + safe-area 底衬，纯 CSS 断点） */}
       <LabPanelDrawer
+        compact
         title={tr("lab.lunarPanelTitle")}
         expandLabel={tr("lab.panelExpandAria")}
         collapseLabel={tr("lab.panelCollapseAria")}

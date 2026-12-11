@@ -2254,15 +2254,15 @@ function EclipseExperience({
       )}
 
       {/* 左上：返回实验室 + 条目标题（safe-area 避让横屏刘海/圆角，M6-2） */}
-      <div className="absolute left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] select-none rounded-lg bg-black/60 px-3 py-2 text-xs text-gray-100 backdrop-blur">
+      <div className="lab-scene-nav absolute left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] select-none">
         <Link
           href={LAB_PAGE_PATH}
-          className="text-space-accent hover:underline"
+          className="lab-scene-back"
         >
           ← {tr("lab.backToLab")}
         </Link>
         {entry && (
-          <div className="mt-1 font-semibold text-sky-300 max-sm:hidden">
+          <div className="lab-scene-title max-sm:hidden">
             {tr(entry.titleKey)}
           </div>
         )}
@@ -2272,24 +2272,11 @@ function EclipseExperience({
           M6-2：<sm 转底部抽屉（ObservatoryHarness 同范式——标题栏常显 +
           ▾/▴ 开合钮 ≥44pt + aria-expanded + safe-area 底衬避让 Home 条；
           纯 CSS max-sm 断点，禁 UA 嗅探/自建判据） */}
-      <div className="absolute right-3 top-3 max-h-[calc(100vh-8rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-lg bg-black/65 p-3 text-xs text-gray-100 backdrop-blur max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:top-auto max-sm:max-h-[55vh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-sky-300">
-            {tr("lab.eclipsePanelTitle")}
-          </h2>
-          <button
-            type="button"
-            onClick={() => setDrawerOpen((open) => !open)}
-            aria-expanded={drawerOpen}
-            aria-label={tr(
-              drawerOpen ? "lab.panelCollapseAria" : "lab.panelExpandAria",
-            )}
-            className="-my-2 flex h-11 w-11 items-center justify-center rounded text-sky-300 transition-colors hover:bg-white/10 sm:hidden"
-          >
-            {drawerOpen ? "▾" : "▴"}
-          </button>
-        </div>
-        <div className={`mt-2 ${drawerOpen ? "" : "max-sm:hidden"}`}>
+      <div className={`lab-console hud-scroll ${drawerOpen ? "lab-console-open" : ""}`}>
+        <button type="button" className="lab-console-toggle" onClick={() => setDrawerOpen((open) => !open)} aria-expanded={drawerOpen} aria-controls="solar-controls">
+          <span>{tr("lab.eclipsePanelTitle")}</span><span aria-hidden="true">{drawerOpen ? "−" : "+"}</span>
+        </button>
+        <div id="solar-controls" className="lab-console-content" hidden={!drawerOpen}>
           <div
             role="tablist"
             aria-label={tr("lab.eclipseTabAria")}

@@ -56,7 +56,7 @@ export function EclipseTimelineScrubber({
   const span = win.endSec - win.startSec;
 
   return (
-    <div className="absolute bottom-10 left-1/2 w-[min(40rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-lg bg-black/65 px-3 py-2 text-xs text-gray-100 backdrop-blur max-sm:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]">
+    <div className="eclipse-timeline absolute bottom-10 left-1/2 w-[min(40rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-lg bg-black/65 px-3 py-2 text-xs text-gray-100 backdrop-blur max-sm:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]">
       <div className="flex items-center gap-2">
         <button
           onClick={onTogglePlay}
@@ -98,7 +98,7 @@ export function EclipseTimelineScrubber({
             value={valueSec}
             aria-label={tr("lab.eclipseTimelineAria")}
             onChange={(e) => onSeek(Number.parseFloat(e.target.value))}
-            className="h-1.5 w-full cursor-pointer accent-sky-400"
+            className="lab-range w-full cursor-pointer"
           />
         </div>
       </div>

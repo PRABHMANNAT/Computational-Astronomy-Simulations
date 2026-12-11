@@ -42,6 +42,7 @@ export interface LabPanelDrawerProps {
   containerClassName?: string;
   /** 标题栏配色类（默认天蓝；月球/彩蛋场景可传琥珀） */
   titleClassName?: string;
+  compact?: boolean;
 }
 
 /** 实验室面板外壳（桌面侧栏 ↔ `<sm` 底部抽屉） */
@@ -52,8 +53,20 @@ export function LabPanelDrawer({
   children,
   containerClassName = "",
   titleClassName = "text-sky-300",
+  compact = false,
 }: LabPanelDrawerProps): JSX.Element {
   const [open, setOpen] = useState(false);
+
+  if (compact) {
+    return (
+      <div className={`lab-console hud-scroll ${open ? "lab-console-open" : ""}`}>
+        <button type="button" className="lab-console-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? collapseLabel : expandLabel} aria-controls="lunar-controls">
+          <span>{title}</span><span aria-hidden="true">{open ? "−" : "+"}</span>
+        </button>
+        <div id="lunar-controls" className="lab-console-content" hidden={!open}>{children}</div>
+      </div>
+    );
+  }
 
   return (
     <div className={`${LAB_DRAWER_CONTAINER_CLASS} ${containerClassName}`}>

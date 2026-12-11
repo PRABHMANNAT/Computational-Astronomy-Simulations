@@ -76,7 +76,7 @@ function SliderRow({
         value={value}
         aria-label={ariaLabel}
         onChange={(e) => onChange(Number.parseFloat(e.target.value))}
-        className="h-1.5 w-full cursor-pointer accent-sky-400"
+        className="lab-range w-full cursor-pointer"
       />
     </label>
   );
@@ -172,19 +172,17 @@ export function LabControlPanel({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="absolute right-3 top-3 max-h-[calc(100vh-4.5rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-lg bg-black/65 p-3 text-xs text-gray-100 backdrop-blur max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:top-auto max-sm:max-h-[60vh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-sky-300">🔭 {tr('lab.panelTitle')}</h2>
-        <button
-          onClick={() => setDrawerOpen((open) => !open)}
-          aria-expanded={drawerOpen}
-          aria-label={tr(drawerOpen ? 'lab.panelCollapseAria' : 'lab.panelExpandAria')}
-          className="rounded px-2 py-0.5 text-sky-300 transition-colors hover:bg-white/10 sm:hidden"
-        >
-          {drawerOpen ? '▾' : '▴'}
-        </button>
-      </div>
-      <div className={`mt-2 ${drawerOpen ? '' : 'max-sm:hidden'}`}>
+    <div className={`lab-console hud-scroll ${drawerOpen ? 'lab-console-open' : ''}`}>
+      <button
+        type="button"
+        className="lab-console-toggle"
+        onClick={() => setDrawerOpen((open) => !open)}
+        aria-expanded={drawerOpen}
+        aria-controls="meteor-controls"
+      >
+        <span>{tr('lab.panelTitle')}</span><span aria-hidden="true">{drawerOpen ? '−' : '+'}</span>
+      </button>
+      <div id="meteor-controls" className="lab-console-content" hidden={!drawerOpen}>
 
       {/* 页签：双流星雨切换（切换 = 换常量组 + 历元 + 一次性重建，契约 C2.1） */}
       <div role="tablist" aria-label={tr('lab.showerTabAria')} className="mb-2 flex gap-1">
@@ -413,7 +411,7 @@ export function LabControlPanel({
             checked={audioEnabled}
             onChange={(e) => setAudioEnabled(e.target.checked)}
           />
-          <span>🔊 {tr('lab.audioEnable')}</span>
+          <span>{tr('lab.audioEnable')}</span>
         </label>
         {audioEnabled && (
           <input
@@ -424,7 +422,7 @@ export function LabControlPanel({
             value={audioVolume}
             aria-label={tr('lab.audioVolumeAria')}
             onChange={(e) => setAudioVolume(Number.parseFloat(e.target.value))}
-            className="mt-1 h-1.5 w-full cursor-pointer accent-sky-400"
+            className="lab-range mt-1 w-full cursor-pointer"
           />
         )}
         <p className="mt-1 text-[10px] leading-snug text-gray-400">
@@ -433,7 +431,7 @@ export function LabControlPanel({
       </div>
 
       {/* 帮助提示（§3 辅助 UI：如何环顾/找辐射点） */}
-      <p className="mt-2 text-[10px] leading-snug text-gray-400">💡 {tr('lab.helpTips')}</p>
+      <p className="mt-2 text-[10px] leading-snug text-gray-400">{tr('lab.helpTips')}</p>
 
       {/* 数据来源署名（§3 辅助 UI；豁免惯例保持原文） */}
       <p className="mt-2 border-t border-white/10 pt-2 text-[10px] leading-snug text-gray-500">

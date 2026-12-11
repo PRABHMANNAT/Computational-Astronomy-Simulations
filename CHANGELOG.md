@@ -9,6 +9,10 @@
 
 ### Improved
 
+- Refined meteor-shower and eclipse controls, made observation panels collapsible, and improved lab card spacing.
+- Improved mobile scene visibility and kept eclipse timelines clear of open control panels.
+- Removed the share button from observatory scenes.
+
 - Added a wide universe screenshot and a credited galaxy image gallery to the project guide.
 
 - Shortened and compressed the recorded project tour and its animated preview for faster playback.

@@ -102,7 +102,7 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
     <div
       className={
         isCompact
-          ? 'fixed inset-x-0 bottom-[calc(3rem+env(safe-area-inset-bottom))] z-10 flex max-h-[65dvh] select-text flex-col gap-2 text-sm'
+          ? 'fixed inset-x-0 bottom-[calc(3rem+env(safe-area-inset-bottom))] z-10 flex max-h-[52dvh] select-text flex-col gap-2 text-sm'
           : 'absolute bottom-4 right-4 flex max-h-[75vh] w-72 select-text flex-col gap-2 text-xs'
       }
     >
