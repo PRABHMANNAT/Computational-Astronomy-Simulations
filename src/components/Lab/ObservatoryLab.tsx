@@ -37,7 +37,7 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
 
   return (
     <main className="lab-page hud-scroll fixed inset-0 overflow-y-auto bg-space-dark pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] text-gray-200">
-      <div className="relative mx-auto max-w-4xl touch-manipulation">
+      <div className="relative mx-auto max-w-6xl touch-manipulation">
         {/* 顶部：返回实验室 + 语言切换（/lab 首页同款布局） */}
         <div className="flex items-center justify-between text-xs">
           <Link
@@ -63,7 +63,7 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
         )}
 
         {/* 观察对象卡片（devPreview 注册表驱动，注册序渲染） */}
-        <section className="mt-8 grid gap-4 sm:grid-cols-2">
+        <section className="observatory-grid mt-8">
           <h2 className="sr-only">{tr('lab.observatoryPickBody')}</h2>
           {registeredPreviewIds().map((id) => {
             const entry = PREVIEW_REGISTRY.get(id)!;

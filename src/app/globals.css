@@ -259,3 +259,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .observatory-panel .observatory-range::-moz-range-thumb { width:15px; height:15px; border:2px solid #111; border-radius:50%; background:#f7faf9; }
 .observatory-panel input:focus-visible, .observatory-nav:focus-visible { outline:2px solid #a6e3d3; outline-offset:4px; }
 @media(max-width:639px){.observatory-panel { width:100%; border-radius:16px 16px 0 0; }}
+
+.observatory-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+.observatory-grid .lab-card { min-height:180px; transition:border-color .2s, transform .2s; }
+.observatory-grid .lab-card:hover { border-color:#ffffff60; transform:translateY(-2px); }
