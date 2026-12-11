@@ -686,9 +686,10 @@ function ControlPanelSections(): JSX.Element {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={tr('lab.entryAria')}
-          className="block w-full rounded bg-sky-400/20 px-2 py-1.5 text-center text-xs text-sky-200 hover:bg-sky-400/30 max-md:py-3 max-md:text-sm"
+          className="cosmic-action w-full"
         >
-          🔭 {tr('lab.entryLabel')}
+          <span className="cosmic-icon cosmic-icon-lab" aria-hidden="true" />
+          {tr('lab.entryLabel')}
         </a>
       </section>
 
