@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+
+html,
+body {
+  height: 100%;
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  margin: 0;
+  overflow: hidden;
+  /* M1-2 触屏手势隔离：禁边界橡皮筋/下拉刷新；触点高亮透明（点按反馈由
+     组件自身 hover/active 态承担） */
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type='range'] {
+  accent-color: #4d9fff;
+}
+
+/* M3-4 紧凑视口（isCompact 同口径 max-width:767px）：滑块 thumb 加大至
+   28px、输入条命中区 44px 满足触控目标，自绘轨道/滑块（appearance:none
+   后原生样式失效）；桌面（≥768px）保持原生外观零变化 */
+@media (max-width: 767px) {
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 44px;
+    background: transparent;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -12px;
+    border-radius: 9999px;
+    background: #4d9fff;
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 9999px;
+    background: #4d9fff;
+  }
+}
+
+/* HUD 信息面板滚动区：细窄深色滚动条，匹配半透明科幻面板风格 */
+.hud-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.hud-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hud-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hud-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.hud-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Exploration controls */
+.control-surface, .control-handle, .status-surface, .tour-surface, .event-notices > div {
+  background: rgba(7, 9, 11, .96);
+  border: 1px solid rgba(198, 216, 218, .14);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .42);
+  backdrop-filter: blur(20px);
+  border-radius: 12px;
+}
+.control-handle { min-height: 44px; padding: 0 15px; color: #edf5f3; white-space: nowrap; font-weight: 600; letter-spacing: .02em; }
+.control-handle:hover, .tour-surface button:hover { background: rgba(113, 184, 181, .2); }
+.control-surface { color: #e5ecea; }
+.control-surface section { padding: 14px 0; border-top: 1px solid rgba(201, 222, 217, .1); margin-bottom: 0; }
+.control-surface section h2 { color: #9caeaa; text-transform: uppercase; letter-spacing: .1em; font-size: 10px; font-weight: 700; }
+.control-surface button, .tour-surface button { border-radius: 8px; transition: background .2s, transform .2s; }
+.control-surface button:active, .tour-surface button:active { transform: scale(.97); }
+.panel-heading { padding: 2px 0 18px; }
+.panel-heading .panel-eyebrow { color: #8bd6c7; font-size: 9px; font-weight: 700; letter-spacing: .17em; }
+.panel-heading h1 { margin-top: 8px; font-size: 20px; font-weight: 600; letter-spacing: -.03em; color: #f3faf7; }
+.panel-heading p { margin-top: 4px; color: #9daea9; font-size: 12px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #8bd6c7; outline-offset: 3px; }
+@media (max-width: 767px) { .control-surface { border-radius: 0 16px 16px 0; } .event-notices { top: 4rem; right: .5rem; max-width: min(17rem, 70vw); max-height: 35vh; overflow-y: auto; } }
+
+.control-surface { scrollbar-color: rgba(171, 202, 194, .32) transparent; }
+.control-surface button, .control-surface a, .tour-surface button { border: 1px solid transparent; }
+.control-surface button:hover, .control-surface a:hover { border-color: rgba(164, 221, 205, .3); }
+.control-surface input[type='range'] { accent-color: #9bdfcf; }
+.control-surface input[type='checkbox'] { accent-color: #8bd6c7; }
+.control-surface .bg-space-accent { background: #a6e3d3; color: #07120f; }
+.status-surface .text-space-accent, .tour-surface .text-space-accent { color: #a6e3d3; }

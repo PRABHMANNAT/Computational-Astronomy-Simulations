@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "source": "2MASS Redshift Survey (2MRS)，Huchra et al. 2012, ApJS 199, 26；VizieR J/ApJS/199/26/table3（CDS）",
+    "retrievedAt": "2026-08-13T10:14:59.002Z",
+    "license": "公开科学数据：引用 Huchra et al. (2012, ApJS 199, 26)；VizieR/CDS 数据使用规范",
+    "count": 43488
+  },
+  "format": {
+    "version": 2,
+    "layout": "[MAGIC=21175, VERSION=2, N] + N×[sgx, sgy, sgz (Mpc 超星系笛卡尔), w]（Float32 小端）",
+    "w": "w = 形态档×100000 + J−K 量化档×1000 + round(亮度档×999)（整数值浮点 ≤ 299,999）",
+    "morphTier": "0 = 早型（T ≤ 0）、1 = 晚型（1 ≤ T ≤ 19）、2 = 未知（T ≥ 20 或不可解析）",
+    "jkTier": "0–98 = J−K 色指数按 [0.79, 1.31]（实际分布 P1–P99，Huchra et al. 2012）线性量化；99 = Jcmag 缺失未知档（消费侧回退形态档色调）",
+    "brightness": "0–999 = K_s 星等 [11.75, 4.0] 线性归一（亮端 → 999）"
+  },
+  "jkColor": {
+    "quantP01": 0.79,
+    "quantP99": 1.31,
+    "missingCount": 40,
+    "missingFraction": 0.00092
+  },
+  "h0KmSMpc": 70,
+  "czMinKmS": 100,
+  "dedup": {
+    "matchRadiusDeg": 0.5,
+    "removedTotal": 10,
+    "removedByEntity": {
+      "lmc": 4,
+      "m33": 1,
+      "m87": 5
+    }
+  },
+  "virgoSelfCheck": {
+    "coneRadiusDeg": 6,
+    "shellMpc": [
+      5,
+      30
+    ],
+    "countInCone": 153,
+    "countInShell": 1716,
+    "overdensityRatio": 32.55
+  },
+  "distortions": [
+    "红移距离为 cz/H₀ 哈勃流近似（H₀=70 km/s/Mpc）：本动速度污染视向速度，星系团沿视线拉长（指状效应）",
+    "近距（cz < 100 km/s 剔除；cz ≲ 1,000 km/s）哈勃流距离分数误差可达数十%",
+    "银道遮挡带（|b| < 5°，银心方向 8°）为 2MRS 尘埃消光观测限制，非真实空洞"
+  ]
+}

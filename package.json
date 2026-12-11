@@ -1,38 +1,70 @@
 {
-  "name": "astronomy-and-astrophysics-simulations",
-  "version": "0.1.0",
+  "name": "stellar-odyssey",
+  "version": "0.1.18",
   "private": true,
-  "description": "Open-source computational astronomy and astrophysics simulations by Prabhmannat Singh.",
-  "author": "Prabhmannat Singh",
-  "license": "Apache-2.0",
-  "copyright": "Copyright 2026 Prabhmannat Singh",
-  "packageManager": "npm@11.0.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*",
-    "simulations/*"
-  ],
+  "description": "A scroll-wheel journey from a planet's surface to the edge of the observable universe — open-source, data-driven 3D cosmos built with React + Three.js",
+  "homepage": "https://stellar.guushu.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HowardZlh/stellar-odyssey.git"
+  },
+  "bugs": {
+    "url": "https://github.com/HowardZlh/stellar-odyssey/issues"
+  },
   "scripts": {
-    "dev": "npm run dev -w @astro-sim/web",
-    "build": "npm run build -w @astro-sim/web",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint simulations",
-    "format": "prettier --check simulations"
+    "dev": "next dev",
+    "dev:3100": "NEXT_DIST_DIR=.next-3100 next dev -p 3100",
+    "dev:3200": "NEXT_DIST_DIR=.next-3200 next dev -p 3200",
+    "build": "next build",
+    "build:worker": "node scripts/build-worker.mjs",
+    "build:pages": "npm run build && npm run build:worker",
+    "deploy:pages": "wrangler pages deploy out --project-name stellar-odyssey --branch main --commit-dirty=true",
+    "deploy:cron": "wrangler deploy -c workers/unlock/wrangler.toml",
+    "start": "next start",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
+    "type-check": "tsc --noEmit",
+    "bake:data": "node scripts/bake-data/index.ts",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "dependencies": {
+    "@noble/ed25519": "^3.1.0",
+    "@noble/hashes": "^2.3.0",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.6.1",
+    "@react-three/postprocessing": "^3.0.4",
+    "next": "16.3.8",
+    "postprocessing": "^6.39.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.169.0",
+    "zustand": "^4.5.5"
   },
   "devDependencies": {
-    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.5.0",
     "@testing-library/react": "^16.3.2",
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@types/three": "^0.185.1",
-    "eslint": "^10.7.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "jsdom": "^29.1.1",
-    "prettier": "^3.9.5",
-    "typescript": "^5.7.0",
-    "typescript-eslint": "^8.64.0",
-    "vitest": "^2.1.8"
-  }
+    "@types/jest": "^29.5.13",
+    "@types/node": "^20.16.10",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.169.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.8",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "postcss": "^8.5.23",
+    "prettier": "^3.3.3",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.6.2",
+    "wrangler": "^4.131.2",
+    "esbuild": "^0.28.1"
+  },
+  "overrides": {
+    "postcss": "^8.5.23",
+    "sharp": "^0.35.5"
+  },
+  "license": "AGPL-3.0-only"
 }
