@@ -58,14 +58,14 @@ export function KioskBadge(): JSX.Element | null {
     // 间距；暂停态 uiVisible=true → 状态条可见）；桌面 md:top-4 原样
     <div className="absolute left-1/2 top-[calc(env(safe-area-inset-top)+3.25rem)] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2 md:top-4">
       {paused && (
-        <div className="select-none rounded-lg bg-space-panel px-4 py-2 text-xs text-gray-200 backdrop-blur max-md:text-sm">
-          <span>🎪 {trf('kiosk.pausedBadge', { sec: remaining })}</span>
-          <span className="mx-2 text-gray-500">·</span>
+        <div className="flex select-none items-center gap-3 rounded-xl border border-white/15 bg-black/90 py-1.5 pl-3 pr-1.5 text-xs text-gray-100 shadow-xl backdrop-blur max-md:text-sm">
+          <span className="cosmic-icon cosmic-icon-tour" aria-hidden="true" />
+          <span>{trf('kiosk.pausedBadge', { sec: remaining })}</span>
           <button
             type="button"
             onClick={handleExit}
             aria-label={tr('kiosk.exitAria')}
-            className="text-space-accent hover:underline"
+            className="rounded-lg bg-red-600 px-3 py-2 font-semibold text-white transition-colors hover:bg-red-500"
           >
             {tr('kiosk.exit')}
           </button>

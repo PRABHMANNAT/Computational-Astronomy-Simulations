@@ -889,9 +889,9 @@ export const en: I18nDict = {
     universe: "Universe tour",
   },
   kiosk: {
-    pausedBadge: "Kiosk mode (paused — resuming in {sec}s)",
-    exit: "Exit",
-    exitAria: "Exit kiosk mode",
+    pausedBadge: "Auto tour paused · resumes in {sec}s",
+    exit: "Exit tour",
+    exitAria: "Exit automatic tour",
     /** G2 one-time notice when a gated tour falls back (tour=galaxy/universe, no unlock) */
     gateFallback:
       "The galaxy / universe tours are supporter-exclusive; without an unlock the tour switches to the Solar System route",
