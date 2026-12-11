@@ -165,3 +165,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .body-action-bar { padding: 0 12px; }
   .body-info-card { border-radius: 16px 16px 0 0; }
 }
+
+.help-panel { border: 1px solid #343a3a; border-radius: 16px; background: rgba(8, 10, 11, .97); color: #d8e0de; box-shadow: 0 20px 60px #0008; backdrop-filter: blur(20px); }
+.help-content { min-width: 0; line-height: 1.7; }
+.help-content h2 { margin: 5px 0 14px; font-size: 18px; font-weight: 700; color: white; }
+.help-content > p:not(.help-eyebrow) { margin-top: 12px; color: #c0cac7; }
+.help-content .help-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .16em; color: #94cfc2; }
+.help-content details { margin-top: 18px; border-top: 1px solid #ffffff1a; padding-top: 14px; }
+.help-content summary { cursor: pointer; font-weight: 700; color: #f5f8f7; }
+.help-content details p { margin-top: 10px; color: #aab7b3; }

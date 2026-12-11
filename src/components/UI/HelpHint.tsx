@@ -65,18 +65,15 @@ export function HelpHint(): JSX.Element | null {
   // 完整帮助正文（桌面「?」重开 / 移动弹层）：操作提示 + 语言/kiosk
   // 说明 + 科学性说明独立分节（G3：免责长文只在此处展示）
   const fullBody = (
-    <div className="space-y-2">
+    <div className="help-content">
+      <p className="help-eyebrow">GUIDE</p>
+      <h2>Explore the controls</h2>
       <p>{controlsLine}</p>
-      {!isTouch && (
-        <>
-          {/* B5：H 键与展馆模式说明（附录 A#4 快捷键表同步） */}
-          <p className="text-gray-500">🖥 {tr('helpHint.kioskNote')}</p>
-        </>
-      )}
-      <div className="border-t border-white/10 pt-2">
-        <p className="mb-1 font-medium text-gray-400">✦ {tr('helpHint.disclaimerTitle')}</p>
-        <p className="text-gray-500">{tr('helpHint.disclaimer')}</p>
-      </div>
+      {!isTouch && <p>{tr('helpHint.kioskNote')}</p>}
+      <details>
+        <summary>{tr('helpHint.disclaimerTitle')}</summary>
+        <p>{tr('helpHint.disclaimer')}</p>
+      </details>
     </div>
   );
 
@@ -90,7 +87,7 @@ export function HelpHint(): JSX.Element | null {
           onClick={() => setMobilePanel(null)}
           aria-hidden
         />
-        <div className="relative max-h-[70dvh] w-full max-w-96 overflow-y-auto overscroll-contain rounded-lg bg-space-panel p-4 pr-2 text-sm leading-6 text-gray-300 backdrop-blur hud-scroll">
+        <div className="help-panel relative max-h-[70dvh] w-full max-w-96 overflow-y-auto overscroll-contain p-5 text-sm hud-scroll">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">{fullBody}</div>
             <button
@@ -131,9 +128,9 @@ export function HelpHint(): JSX.Element | null {
       // M4-4：触摸提示卡任意处暂停倒计时（触屏无移出事件，一触即解除
       // 自动关闭武装；桌面 isTouch=false 不挂手势零变化）
       onPointerDown={isTouch ? () => setAutoCloseArmed(false) : undefined}
-      className="absolute bottom-4 left-1/2 max-h-[60vh] w-max max-w-[min(56rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-lg bg-space-panel px-5 py-3 text-xs text-gray-300 backdrop-blur hud-scroll"
+      className="help-panel hud-scroll absolute bottom-20 right-4 z-30 max-h-[min(70vh,620px)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto p-5 text-xs"
     >
-      <div className="flex items-center gap-4">
+      <div className="flex items-start gap-4">
         {/* G3：首屏自动展示态只留一行操作提示；「?」重开后展示完整帮助
             （autoCloseArmed 复用为两态判别——重开即解除武装） */}
         {autoCloseArmed ? <p>{controlsLine}</p> : fullBody}
