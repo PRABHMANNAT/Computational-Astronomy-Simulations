@@ -275,3 +275,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .lab-card-kicker { color:#9bb4ac; font-size:10px; letter-spacing:.14em; font-weight:600; }
 .lab-open { transition:background .2s, transform .2s; }
 .lab-open:hover { transform:translateY(-1px); }
+
+.lab-header h1 { margin-top:0; font-size:clamp(2.4rem,5vw,3.5rem); font-weight:550; letter-spacing:-.04em; }
+.lab-header > p:last-child { margin-top:10px; max-width:580px; font-size:14px; line-height:1.6; }

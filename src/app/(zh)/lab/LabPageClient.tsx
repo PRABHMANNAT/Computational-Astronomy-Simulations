@@ -34,7 +34,6 @@ export default function LabPage(): JSX.Element {
         </div>
 
         <header className="lab-header mt-12">
-          <p className="lab-eyebrow">COSMIC ATLAS</p>
           <h1>{tr('lab.title')}</h1>
           <p className="mt-2 text-sm text-gray-400">{tr('lab.subtitle')}</p>
         </header>
