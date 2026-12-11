@@ -33,6 +33,7 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
   const locale = useLocale();
   const isCompact = useSimulationStore((s) => s.isCompact);
   const selectedBodyId = useSimulationStore((s) => s.selectedBodyId);
+  const anchorBodyId = useSimulationStore((s) => s.anchorBodyId);
   const selectBody = useSimulationStore((s) => s.selectBody);
   const followBodyId = useSimulationStore((s) => s.followBodyId);
   const setFollowBody = useSimulationStore((s) => s.setFollowBody);
@@ -53,13 +54,11 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
   // M3：下滑关闭手势起点（仅移动版把手/标题区响应）
   const touchStartYRef = useRef<number | null>(null);
 
-  // i18n：信息面板值行按 locale 取目录（zh/en 各一份懒加载缓存）
-  const selected = selectedBodyId ? getBodyInfoById(selectedBodyId, locale) : undefined;
+  const targetId = selectedBodyId ?? followBodyId ?? anchorBodyId;
+  const selected = getBodyInfoById(targetId, locale) ?? getBodyInfoById('earth', locale);
   if (!selected) return null;
-  // M3 底部卡区互斥：compact 下特征卡/剖面卡占用底部插槽时本面板让位
-  if (isCompact && (selectedSolarFeature || (sunCutawayMode && sunCutawayLayer !== null))) {
-    return null;
-  }
+  const showDetails = selectedBodyId !== null &&
+    !(isCompact && (selectedSolarFeature || (sunCutawayMode && sunCutawayLayer !== null)));
 
   const handleTouchStart = (e: React.TouchEvent): void => {
     touchStartYRef.current = e.touches[0]?.clientY ?? null;
@@ -88,7 +87,7 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
           className="cosmic-action flex-1"
         >
           <span className="cosmic-icon cosmic-icon-fly" aria-hidden="true" />
-          <span>Fly to object</span>
+          <span>Fly to {selected.name}</span>
         </button>
         <button
           type="button"
@@ -97,10 +96,10 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
           aria-pressed={followBodyId === selected.id}
         >
           <span className="cosmic-icon cosmic-icon-follow" aria-hidden="true" />
-          <span>{followBodyId === selected.id ? 'Stop following' : 'Follow object'}</span>
+          <span>{followBodyId === selected.id ? 'Stop following' : `Follow ${selected.name}`}</span>
         </button>
       </div>
-      <div className="body-info-card flex min-h-0 flex-col rounded-xl border border-white/15 bg-black/90 p-4 backdrop-blur">
+      {showDetails && <div className="body-info-card flex min-h-0 flex-col rounded-xl border border-white/15 bg-black/90 p-4 backdrop-blur">
         {/* M3：移动版顶部拖拽把手（下滑关闭；py-5 + 把手条 = 44px 触控区） */}
         {isCompact && (
           <div
@@ -248,7 +247,7 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
             {trf('hud.dataSource', { value: selected.dataSource })}
           </p>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
