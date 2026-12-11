@@ -42,7 +42,7 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
         <div className="flex items-center justify-between text-xs">
           <Link
             href={LAB_PAGE_PATH}
-            className="text-space-accent hover:underline max-md:-my-3 max-md:inline-flex max-md:min-h-11 max-md:items-center"
+            className="lab-back"
           >
             ← {tr('lab.backToLab')}
           </Link>
