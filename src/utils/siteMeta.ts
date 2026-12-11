@@ -25,10 +25,10 @@ import type { Locale } from "@/types";
 export const SITE_ORIGIN = "https://stellar.guushu.com";
 
 /** 站点名（zh 全站 title / OG siteName 同源） */
-export const SITE_NAME = "星海奥德赛 Stellar Odyssey";
+export const SITE_NAME = "Cosmic Atlas";
 
 /** 英文站点名（`/en` 落地页与 en 根布局 title / OG siteName） */
-export const SITE_NAME_EN = "Stellar Odyssey";
+export const SITE_NAME_EN = "Cosmic Atlas";
 
 /** zh 全站 OG 分享图（差异化 OG 图登记为未来项，G 迭代 M3 豁免） */
 export const OG_IMAGE_PATH = "/og-image.png";
@@ -68,7 +68,7 @@ const ROOT_COPY: Readonly<
   >
 > = {
   zh: {
-    title: "星海奥德赛 Stellar Odyssey — 从行星表面到宇宙尽头的 3D 遨游",
+    title: "Cosmic Atlas — 从行星表面到宇宙尽头的 3D 遨游",
     description:
       "基于 React + Three.js 的多层级天体运动可视化系统：滚轮从行星表面一路拉远到可观测宇宙边界，" +
       "真实开普勒轨道、太阳活动、银河系棒旋结构与星系碰撞演化，配以空间音效的科学教育遨游体验",
@@ -81,7 +81,7 @@ const ROOT_COPY: Readonly<
   },
   en: {
     title:
-      "Stellar Odyssey — A 3D journey from a planet's surface to the edge of the observable universe",
+      "Cosmic Atlas — A 3D journey from a planet's surface to the edge of the observable universe",
     description:
       "An open-source React + Three.js visualization of the cosmos across four scales: scroll from a planet's surface " +
       "to the Solar System, the Milky Way and the observable universe. Real Keplerian orbits, solar activity, " +

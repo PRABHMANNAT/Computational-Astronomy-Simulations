@@ -898,7 +898,7 @@ export const en: I18nDict = {
     gateFallbackCloseAria: "Dismiss the tour route notice",
   },
   controlPanel: {
-    title: "Stellar Odyssey",
+    title: "Cosmic Atlas",
     subtitle: "星海奥德赛",
     langAria: "Switch interface language",
     viewSection: "View (keys 1-4)",
@@ -940,10 +940,10 @@ export const en: I18nDict = {
       "Boosts red-yellow / blue-white color contrast to make star and galaxy types easier to tell apart; when off, colors follow the real observed palette (weaker contrast, yellowish white)",
     bloom: "Bloom effect (can be disabled on low-end devices)",
     performance: "Performance monitor (FPS/memory)",
-    kioskSection: "Kiosk mode",
-    kioskStart: "Start kiosk mode (fullscreen auto tour)",
+    kioskSection: "Automatic tour",
+    kioskStart: "Start automatic tour",
     kioskNote:
-      "Flies stop to stop within the current tour domain; any input pauses, resuming after a short idle",
+      "Explore destinations automatically in fullscreen. Interact to pause the tour.",
     demoSection: "Dynamic event demos",
     collapseAria: "Collapse the control panel",
     expandAria: "Expand the control panel",

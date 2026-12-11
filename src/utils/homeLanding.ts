@@ -64,11 +64,11 @@ const SCIENCE_NOTES_ZH = repoDocUrl("docs/science-notes.md");
 const EN: HomeLanding = {
   locale: "en",
   kicker: "Open source · Runs in your browser · No download, no account",
-  heading: "Stellar Odyssey",
+  heading: "Cosmic Atlas",
   subheading:
     "A scroll-wheel journey from a planet's surface to the edge of the observable universe",
   intro: [
-    "Stellar Odyssey is an open-source, data-driven 3D visualization of the cosmos built with React, Three.js (React Three Fiber) and Next.js. One scroll wheel carries you from the surface of a planet, through the Solar System and the Milky Way, out to the observable-universe boundary about 46.5 billion light-years away — four zoom levels joined without a single mode switch.",
+    "Cosmic Atlas is an open-source, data-driven 3D visualization of the cosmos built with React, Three.js (React Three Fiber) and Next.js. One scroll wheel carries you from the surface of a planet, through the Solar System and the Milky Way, out to the observable-universe boundary about 46.5 billion light-years away — four zoom levels joined without a single mode switch.",
     "Everything runs on the client. The interactive scene is loading on top of this page; if it does not appear, your browser needs WebGL and JavaScript enabled. The interface, 3D body labels and science notes are bilingual (English / Chinese) and switch instantly with the zh/EN toggle in the control panel.",
   ],
   sections: [
@@ -134,7 +134,7 @@ const EN: HomeLanding = {
 const ZH: HomeLanding = {
   locale: "zh",
   kicker: "开源 · 浏览器直接运行 · 无需下载、无需注册",
-  heading: "星海奥德赛 Stellar Odyssey",
+  heading: "Cosmic Atlas",
   subheading: "从行星表面到宇宙尽头的一次滚轮之旅",
   intro: [
     "星海奥德赛是一个开源的、由真实天文数据驱动的 3D 宇宙可视化项目，基于 React、Three.js（React Three Fiber）与 Next.js 构建。一只滚轮就能从行星表面出发，穿过太阳系与银河系，一路拉远到半径约 465 亿光年的可观测宇宙边界——四个层级连续衔接，不需要任何模式切换。",

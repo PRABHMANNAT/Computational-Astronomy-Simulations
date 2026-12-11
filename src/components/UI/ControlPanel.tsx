@@ -294,7 +294,7 @@ function ControlPanelSections(): JSX.Element {
     <>
       <div className="panel-heading">
         <span className="panel-eyebrow">EXPLORATION DECK</span>
-        <h1>Stellar Odyssey</h1>
+        <h1>Cosmic Atlas</h1>
         <p>Set your course through the cosmos.</p>
       </div>
 
@@ -583,9 +583,10 @@ function ControlPanelSections(): JSX.Element {
         <button
           type="button"
           onClick={handleKioskStart}
-          className="w-full rounded bg-space-accent/20 px-2 py-1.5 text-xs text-space-accent hover:bg-space-accent/30 max-md:py-3 max-md:text-sm"
+          className="cosmic-action w-full"
         >
-          🎪 {tr('controlPanel.kioskStart')}
+          <span className="cosmic-icon cosmic-icon-tour" aria-hidden="true" />
+          {tr('controlPanel.kioskStart')}
         </button>
         <p className="mt-1 text-[10px] leading-4 text-gray-500 max-md:text-xs max-md:leading-5">
           {tr('controlPanel.kioskNote')}

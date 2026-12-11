@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Renamed the interface Cosmic Atlas and clarified automatic tour controls.
+
 - Made demos, close-ups, tours, and observatory visits available without limits and removed support and partnership controls.
 
 - Removed unlock promotions and hid controls that are unavailable in the free experience.
