@@ -286,3 +286,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .lab-card-media span { position:absolute; right:10px; bottom:10px; padding:4px 6px; border-radius:5px; color:#edf4f1; background:#07100dcc; font-size:8px; letter-spacing:.1em; }
 .lab-grid .lab-card:nth-child(4n+1) img, .observatory-grid .lab-card:nth-child(4n+1) img { object-position:left center; }
 .lab-grid .lab-card:nth-child(4n+3) img, .observatory-grid .lab-card:nth-child(4n+3) img { object-position:right center; }
+
+.panel-heading { padding:2px 0 13px; }
+.panel-heading h1 { margin:0; font-size:17px; font-weight:500; letter-spacing:-.02em; }

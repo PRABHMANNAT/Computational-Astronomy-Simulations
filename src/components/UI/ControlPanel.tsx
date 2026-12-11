@@ -288,9 +288,7 @@ function ControlPanelSections(): JSX.Element {
   return (
     <>
       <div className="panel-heading">
-        <span className="panel-eyebrow">EXPLORATION DECK</span>
         <h1>Cosmic Atlas</h1>
-        <p>Set your course through the cosmos.</p>
       </div>
 
       {/* 视角锚点 */}
