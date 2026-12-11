@@ -72,7 +72,10 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
                 key={id}
                 className="lab-card flex flex-col"
               >
-                <div className="lab-card-media"><img src="/images/cosmic-gallery.png" alt="" loading="lazy" /><span>SPACE ILLUSTRATION</span></div>
+                <div className="lab-card-media">
+                  <img src={id === 'orion-nebula' ? '/images/targets/orion-nebula.jpg' : ['horsehead', 'crab-pulsar'].includes(id) ? '/images/cosmic-gallery.png' : `/images/targets/${id}.png`} alt="" loading="lazy" />
+                  <span>{['horsehead', 'crab-pulsar'].includes(id) ? 'SPACE ILLUSTRATION' : 'SIMULATION VIEW'}</span>
+                </div>
                 <h3 className="text-base font-semibold text-white">
                   {entry.titleKey ? tr(entry.titleKey) : entry.title}
                 </h3>

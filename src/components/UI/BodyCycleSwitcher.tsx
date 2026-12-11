@@ -79,7 +79,7 @@ export function BodyCycleSwitcher(): JSX.Element | null {
 
   return (
     <div
-      className={`tour-surface absolute left-1/2 flex -translate-x-1/2 items-center gap-3 px-3 py-2 text-xs transition-[bottom] duration-300 ${
+      className={`tour-surface tour-navigation absolute left-1/2 flex -translate-x-1/2 items-center gap-2 px-2 py-1 text-xs transition-[bottom] duration-300 ${
         selectedSolarFeature ? 'bottom-64' : 'bottom-5'
       }`}
     >
@@ -90,10 +90,10 @@ export function BodyCycleSwitcher(): JSX.Element | null {
           className={cycleButtonClass}
           aria-label={tr('bodyCycle.prevAria')}
         >
-          ← {tr('bodyCycle.prev')}
+          ←
         </button>
       )}
-      <span className="min-w-24 text-center text-sm text-space-accent">
+      <span className="tour-current min-w-0 text-center text-xs text-space-accent" title={name}>
         <span className="mr-1.5 text-[10px] text-gray-400">{tr(SCOPE_NAME_KEYS[scope])}</span>
         {name}
         {position && <span className="ml-1.5 text-[10px] text-gray-400">{position}</span>}
@@ -105,13 +105,13 @@ export function BodyCycleSwitcher(): JSX.Element | null {
           className={cycleButtonClass}
           aria-label={tr('bodyCycle.nextAria')}
         >
-          {tr('bodyCycle.next')} →
+          →
         </button>
       )}
       {/* G5 分享此刻（桌面入口）：分隔线 + 追加钮；移动端入口在 BottomTabBar */}
       <span aria-hidden="true" className="h-4 w-px bg-white/15" />
       <MainShareMomentButton className="rounded bg-white/10 px-2 py-1 hover:bg-white/20">
-        🔗 {tr('share.button')}
+        {tr('share.button')}
       </MainShareMomentButton>
     </div>
   );

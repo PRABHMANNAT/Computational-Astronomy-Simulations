@@ -45,7 +45,7 @@ export default function LabPage(): JSX.Element {
               key={entry.labId}
               className="lab-card"
             >
-              <div className="lab-card-media"><img src="/images/cosmic-gallery.png" alt="" loading="lazy" /><span>SPACE ILLUSTRATION</span></div>
+              <div className="lab-card-media"><img src={entry.labId === 'solar-eclipse' ? '/images/solar-events.jpg' : '/images/cosmic-gallery.png'} alt="" loading="lazy" /><span>{entry.labId === 'solar-eclipse' ? 'SIMULATION VIEW' : 'SPACE ILLUSTRATION'}</span></div>
               <span className="lab-card-kicker">EXPLORE</span>
               <h2>{tr(entry.titleKey)}</h2>
               <p className="mt-2 text-xs leading-5 text-gray-400">{tr(entry.descriptionKey)}</p>
