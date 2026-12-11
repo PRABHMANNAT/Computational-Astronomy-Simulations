@@ -57,4 +57,3 @@ it('toggles the galaxy reference frame with an accessible pressed state', () => 
   expect(useSimulationStore.getState().galacticFrameMode).toBe('galactic-center');
   expect(screen.getByRole('button', { name: /galactic center fixed/i })).toHaveAttribute('aria-pressed', 'true');
 });
-
