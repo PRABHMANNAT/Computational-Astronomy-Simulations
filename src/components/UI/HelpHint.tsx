@@ -46,6 +46,7 @@ export function HelpHint(): JSX.Element | null {
   const tr = useT();
   const isTouch = useSimulationStore((s) => s.isTouch);
   const isCompact = useSimulationStore((s) => s.isCompact);
+  const hasSelectedBody = useSimulationStore((s) => s.selectedBodyId !== null);
   const mobileOpen = useSimulationStore((s) => s.mobilePanel === 'help');
   const setMobilePanel = useSimulationStore((s) => s.setMobilePanel);
 
@@ -114,7 +115,7 @@ export function HelpHint(): JSX.Element | null {
         }}
         aria-label={tr('helpHint.reopenAria')}
         title={tr('helpHint.reopenAria')}
-        className="absolute bottom-5 right-4 rounded-full border border-white/10 bg-space-panel px-3 py-1.5 text-sm text-gray-400 backdrop-blur transition-colors hover:text-white"
+        className="absolute right-4 top-20 rounded-full border border-white/10 bg-space-panel px-3 py-1.5 text-sm text-gray-400 backdrop-blur transition-colors hover:text-white"
       >
         ?
       </button>
@@ -128,7 +129,7 @@ export function HelpHint(): JSX.Element | null {
       // M4-4：触摸提示卡任意处暂停倒计时（触屏无移出事件，一触即解除
       // 自动关闭武装；桌面 isTouch=false 不挂手势零变化）
       onPointerDown={isTouch ? () => setAutoCloseArmed(false) : undefined}
-      className="help-panel hud-scroll absolute bottom-20 right-4 z-30 max-h-[min(70vh,620px)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto p-5 text-xs"
+      className={`help-panel hud-scroll absolute bottom-20 z-30 max-h-[min(70vh,620px)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto p-5 text-xs ${hasSelectedBody ? 'right-[20rem]' : 'right-4'}`}
     >
       <div className="flex items-start gap-4">
         {/* G3：首屏自动展示态只留一行操作提示；「?」重开后展示完整帮助

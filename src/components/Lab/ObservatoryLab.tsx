@@ -3,8 +3,7 @@
 import type { JSX } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { useLocale, useT } from '@/hooks/useI18n';
-import { useSimulationStore } from '@/store';
+import { useT } from '@/hooks/useI18n';
 import {
   previewEntryForBody,
   registeredPreviewIds,
@@ -35,16 +34,9 @@ const ObservatoryHarness = dynamic(
 /** Observatory gallery and individual detail scenes. */
 function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null }): JSX.Element {
   const tr = useT();
-  const locale = useLocale();
-  const setLocale = useSimulationStore((s) => s.setLocale);
 
   return (
-    <main className="hud-scroll fixed inset-0 overflow-y-auto bg-space-dark pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] text-gray-200">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(30,52,96,0.4),rgba(10,10,20,0)_65%)]"
-      />
-
+    <main className="lab-page hud-scroll fixed inset-0 overflow-y-auto bg-space-dark pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] text-gray-200">
       <div className="relative mx-auto max-w-4xl touch-manipulation">
         {/* 顶部：返回实验室 + 语言切换（/lab 首页同款布局） */}
         <div className="flex items-center justify-between text-xs">
@@ -54,36 +46,12 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
           >
             ← {tr('lab.backToLab')}
           </Link>
-          <div
-            role="group"
-            aria-label="Language"
-            className="flex overflow-hidden rounded border border-white/15 text-[10px] leading-none"
-          >
-            <button
-              type="button"
-              onClick={() => setLocale('zh')}
-              aria-pressed={locale === 'zh'}
-              className={`px-1.5 py-1 max-md:px-4 max-md:py-3.5 max-md:text-xs ${
-                locale === 'zh' ? 'bg-space-accent text-black' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              zh
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocale('en')}
-              aria-pressed={locale === 'en'}
-              className={`px-1.5 py-1 max-md:px-4 max-md:py-3.5 max-md:text-xs ${
-                locale === 'en' ? 'bg-space-accent text-black' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              EN
-            </button>
-          </div>
+
         </div>
 
-        <header className="mt-8 text-center">
-          <h1 className="text-3xl font-semibold text-space-accent">🔭 {tr('lab.observatoryTitle')}</h1>
+        <header className="lab-header mt-12">
+          <p className="lab-eyebrow">COSMIC ATLAS</p>
+          <h1>{tr('lab.observatoryTitle')}</h1>
           <p className="mt-2 text-sm text-gray-400">{tr('lab.observatoryDescription')}</p>
         </header>
 
@@ -102,9 +70,9 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
             return (
               <article
                 key={id}
-                className="flex flex-col rounded-xl border border-white/10 bg-space-panel p-4 backdrop-blur"
+                className="lab-card flex flex-col"
               >
-                <h3 className="text-sm font-medium text-sky-300">
+                <h3 className="text-base font-semibold text-white">
                   {entry.titleKey ? tr(entry.titleKey) : entry.title}
                 </h3>
                 {/* 数据来源署名（豁免惯例：保持原文，不入 i18n 字典） */}
@@ -115,7 +83,7 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
                 )}
                 <Link
                   href={observatoryBodyPath(id)}
-                  className="mt-auto inline-flex min-h-11 items-center justify-center self-start rounded bg-space-accent/90 px-4 pt-0.5 text-xs text-black transition-colors hover:bg-space-accent"
+                  className="lab-open mt-4 self-start"
                 >
                   {tr('lab.observatoryEnter')} →
                 </Link>

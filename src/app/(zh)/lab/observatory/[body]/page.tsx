@@ -21,7 +21,8 @@
 
 import type { JSX } from "react";
 import type { Metadata } from "next";
-import { registeredPreviewIds } from "@/utils/devPreview";
+import { registeredPreviewIds, previewEntryForBody } from "@/utils/devPreview";
+import { t } from "@/i18n";
 import { observatoryLandingForBody } from "@/utils/observatoryLanding";
 import {
   absoluteUrl,
@@ -50,8 +51,10 @@ export async function generateMetadata({
   const { body } = await params;
   const landing = observatoryLandingForBody(body);
   if (!landing) return {};
+  const entry = previewEntryForBody(body);
   return buildPageMetadata({
-    title: `${landing.headingZh} · 天体观察站`,
+    title: `${entry?.titleKey ? t("en", entry.titleKey) : body} · Observatory`,
+    locale: "en",
     description: landing.description,
     path: observatoryBodyPath(body),
   });

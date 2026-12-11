@@ -20,8 +20,9 @@ import {
 import MeteorShowerLabPage from "./MeteorShowerPageClient";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: `${t("zh", "lab.meteorShowerTitle")} · ${t("zh", "lab.title")}`,
-  description: t("zh", "lab.meteorShowerDescription"),
+  title: `${t("en", "lab.meteorShowerTitle")} · ${t("en", "lab.title")}`,
+  description: t("en", "lab.meteorShowerDescription"),
+  locale: "en",
   path: "/lab/meteor-shower",
 });
 

@@ -189,3 +189,21 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .audio-mark i:nth-child(2) { height: 13px; }
 .audio-mark i:nth-child(3) { height: 9px; }
 .audio-mark-on { opacity: 1; }
+
+.view-button { min-height: 44px; padding: 8px 10px; border: 1px solid #ffffff20 !important; border-radius: 10px; background: #171b1b; color: #dce3e1; font-size: 12px; font-weight: 700; }
+.view-button:hover { background: #29302e; }
+.view-button[aria-pressed='true'] { background: #f4f7f6; color: #111817; }
+.lab-page { background: #090b0b; color: #eef3f1; }
+.lab-page a { color: #e6f0ed; }
+.lab-header { max-width: 660px; }
+.lab-eyebrow { color: #a3bdb6; font-size: 10px; font-weight: 700; letter-spacing: .18em; }
+.lab-header h1 { margin-top: 12px; color: white; font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 700; line-height: 1.06; letter-spacing: -.04em; }
+.lab-header > p:last-child { margin-top: 16px; max-width: 560px; color: #abb9b5; line-height: 1.7; }
+.lab-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.lab-card { padding: 22px; border: 1px solid #ffffff20; border-radius: 16px; background: #121615; }
+.lab-card > h2 { margin-top: 18px; color: white; font-size: 18px; font-weight: 700; }
+.lab-card p { color: #adbbb7; line-height: 1.6; }
+.lab-open { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; border-radius: 9px; padding: 10px 16px; background: #f5f8f7; color: #111817 !important; font-size: 12px; font-weight: 700; }
+.lab-open:hover { background: #dcece8; }
+
+@media (max-width: 767px) { .control-surface { padding-bottom: 5rem; } }

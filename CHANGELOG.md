@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Refined the help panel, object actions, view controls, sliders, and Astronomy Lab.
+
 - Renamed the interface Cosmic Atlas and clarified automatic tour controls.
 - Redesigned event and lab buttons, tour status, and selected-object actions with new icons.
 

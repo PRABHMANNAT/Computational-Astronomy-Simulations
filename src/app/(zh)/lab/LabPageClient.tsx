@@ -12,24 +12,15 @@
 import type { JSX } from 'react';
 import Link from 'next/link';
 import { useLocaleInit, useT } from '@/hooks/useI18n';
-import { useSimulationStore } from '@/store';
 import { labScenePath, registeredLabEntries } from '@/utils/lab';
 
 export default function LabPage(): JSX.Element {
   useLocaleInit();
   const tr = useT();
-  const locale = useSimulationStore((s) => s.locale);
-  const setLocale = useSimulationStore((s) => s.setLocale);
   const entries = registeredLabEntries();
 
   return (
-    <main className="hud-scroll fixed inset-0 overflow-y-auto bg-space-dark pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] text-gray-200">
-      {/* 深空氛围背景（纯 CSS 渐变） */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(30,52,96,0.4),rgba(10,10,20,0)_65%)]"
-      />
-
+    <main className="lab-page hud-scroll fixed inset-0 overflow-y-auto bg-space-dark pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] text-gray-200">
       <div className="relative mx-auto max-w-4xl touch-manipulation">
         {/* 顶部：返回主站 + 语言切换（contributors 页同款布局） */}
         <div className="flex items-center justify-between text-xs">
@@ -39,49 +30,24 @@ export default function LabPage(): JSX.Element {
           >
             ← {tr('lab.backToApp')}
           </Link>
-          <div
-            role="group"
-            aria-label="Language"
-            className="flex overflow-hidden rounded border border-white/15 text-[10px] leading-none"
-          >
-            <button
-              type="button"
-              onClick={() => setLocale('zh')}
-              aria-pressed={locale === 'zh'}
-              className={`px-1.5 py-1 max-md:px-4 max-md:py-3.5 max-md:text-xs ${
-                locale === 'zh' ? 'bg-space-accent text-black' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              zh
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocale('en')}
-              aria-pressed={locale === 'en'}
-              className={`px-1.5 py-1 max-md:px-4 max-md:py-3.5 max-md:text-xs ${
-                locale === 'en' ? 'bg-space-accent text-black' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              EN
-            </button>
-          </div>
+
         </div>
 
-        <header className="mt-8 text-center">
-          <h1 className="text-3xl font-semibold text-space-accent">🔭 {tr('lab.title')}</h1>
+        <header className="lab-header mt-12">
+          <p className="lab-eyebrow">COSMIC ATLAS</p>
+          <h1>{tr('lab.title')}</h1>
           <p className="mt-2 text-sm text-gray-400">{tr('lab.subtitle')}</p>
         </header>
 
         {/* 条目卡片列表（注册表驱动：流星雨 + 天体观察站，后续条目注册即出现） */}
-        <section className="mt-10 space-y-4">
+        <section className="lab-grid mt-10">
           {entries.map((entry) => (
             <article
               key={entry.labId}
-              className="rounded-xl border border-white/10 bg-space-panel p-5 backdrop-blur"
+              className="lab-card"
             >
-              <h2 className="text-lg font-medium text-sky-300">
-                {entry.emoji} {tr(entry.titleKey)}
-              </h2>
+              <span className="cosmic-icon cosmic-icon-lab" aria-hidden="true" />
+              <h2>{tr(entry.titleKey)}</h2>
               <p className="mt-2 text-xs leading-5 text-gray-400">{tr(entry.descriptionKey)}</p>
               {/* 数据来源署名（豁免惯例：保持原文，不入 i18n 字典） */}
               <p className="mt-3 text-[10px] leading-4 text-gray-600">
@@ -89,7 +55,7 @@ export default function LabPage(): JSX.Element {
               </p>
               <Link
                 href={labScenePath(entry)}
-                className="mt-4 inline-flex min-h-11 items-center justify-center rounded bg-space-accent/90 px-5 text-xs text-black transition-colors hover:bg-space-accent"
+                className="lab-open mt-4"
               >
                 {tr('lab.open')} →
               </Link>

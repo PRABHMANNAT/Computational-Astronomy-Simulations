@@ -11,8 +11,9 @@ import { buildPageMetadata } from "@/utils/siteMeta";
 import ContributorsPage from "./ContributorsPageClient";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: t("zh", "contributors.title"),
-  description: `${t("zh", "contributors.subtitle")}。${t("zh", "contributors.intro")}`,
+  title: t("en", "contributors.title"),
+  description: `${t("en", "contributors.subtitle")}。${t("en", "contributors.intro")}`,
+  locale: "en",
   path: "/contributors",
 });
 

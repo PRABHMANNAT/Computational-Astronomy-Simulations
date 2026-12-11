@@ -309,11 +309,8 @@ function ControlPanelSections(): JSX.Element {
               key={level}
               type="button"
               onClick={() => setViewLevel(level)}
-              className={`rounded px-2 py-1.5 text-xs transition-colors max-md:py-3 max-md:text-sm ${
-                viewLevel === level
-                  ? 'bg-space-accent text-black'
-                  : 'bg-white/10 text-gray-200 hover:bg-white/20'
-              }`}
+              aria-pressed={viewLevel === level}
+              className="view-button"
             >
               {tr(VIEW_LEVEL_NAME_KEYS[level])}
             </button>

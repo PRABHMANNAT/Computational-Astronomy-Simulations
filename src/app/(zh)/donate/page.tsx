@@ -10,8 +10,9 @@ import { buildPageMetadata } from "@/utils/siteMeta";
 import DonatePage from "./DonatePageClient";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: t("zh", "donate.title"),
-  description: `${t("zh", "donate.subtitle")}。${t("zh", "donate.intro")}`,
+  title: t("en", "donate.title"),
+  description: `${t("en", "donate.subtitle")}。${t("en", "donate.intro")}`,
+  locale: "en",
   path: "/donate",
 });
 

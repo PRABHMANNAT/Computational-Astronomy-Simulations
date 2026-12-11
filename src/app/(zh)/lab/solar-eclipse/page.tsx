@@ -20,8 +20,9 @@ import {
 import SolarEclipseLabPage from "./SolarEclipsePageClient";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: `${t("zh", "lab.solarEclipseTitle")} · ${t("zh", "lab.title")}`,
-  description: t("zh", "lab.solarEclipseDescription"),
+  title: `${t("en", "lab.solarEclipseTitle")} · ${t("en", "lab.title")}`,
+  description: t("en", "lab.solarEclipseDescription"),
+  locale: "en",
   path: "/lab/solar-eclipse",
 });
 

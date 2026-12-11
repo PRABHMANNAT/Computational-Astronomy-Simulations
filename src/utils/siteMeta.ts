@@ -68,7 +68,7 @@ const ROOT_COPY: Readonly<
   >
 > = {
   zh: {
-    title: "Cosmic Atlas — 从行星表面到宇宙尽头的 3D 遨游",
+    title: "Cosmic Atlas — Explore the universe in 3D",
     description:
       "基于 React + Three.js 的多层级天体运动可视化系统：滚轮从行星表面一路拉远到可观测宇宙边界，" +
       "真实开普勒轨道、太阳活动、银河系棒旋结构与星系碰撞演化，配以空间音效的科学教育遨游体验",

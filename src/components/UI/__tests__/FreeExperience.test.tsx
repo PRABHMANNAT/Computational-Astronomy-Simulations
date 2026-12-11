@@ -38,3 +38,13 @@ it('does not render partnership or support controls', () => {
   render(<LeftColumn />);
   expect(screen.queryByText(/partnership|fuel the voyage/i)).not.toBeInTheDocument();
 });
+it('keeps the sound and range controls functional', () => {
+  useSimulationStore.setState({ locale: 'en', controlPanelCollapsed: false, isCompact: false, audioEnabled: false, audioVolume: 0.5, speedMultiplier: 1 });
+  render(<ControlPanel />);
+  fireEvent.click(screen.getByRole('button', { name: 'Turn sound on' }));
+  expect(useSimulationStore.getState().audioEnabled).toBe(true);
+  fireEvent.change(screen.getByRole('slider', { name: 'Volume' }), { target: { value: '0.3' } });
+  expect(useSimulationStore.getState().audioVolume).toBeCloseTo(0.3);
+  fireEvent.change(screen.getByRole('slider', { name: 'Simulation speed multiplier' }), { target: { value: '4' } });
+  expect(useSimulationStore.getState().speedMultiplier).toBe(4);
+});

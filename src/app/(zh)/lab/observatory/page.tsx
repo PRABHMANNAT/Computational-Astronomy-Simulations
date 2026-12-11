@@ -12,8 +12,9 @@ import { OBSERVATORY_PAGE_PATH } from "@/utils/lab";
 import ObservatoryPage from "./ObservatoryGalleryPageClient";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: `${t("zh", "lab.observatoryTitle")} · ${t("zh", "lab.title")}`,
-  description: t("zh", "lab.observatoryDescription"),
+  title: `${t("en", "lab.observatoryTitle")} · ${t("en", "lab.title")}`,
+  description: t("en", "lab.observatoryDescription"),
+  locale: "en",
   path: OBSERVATORY_PAGE_PATH,
 });
 

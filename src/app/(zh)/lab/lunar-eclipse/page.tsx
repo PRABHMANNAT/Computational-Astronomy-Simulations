@@ -20,8 +20,9 @@ import {
 import LunarEclipseLabPage from "./LunarEclipsePageClient";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: `${t("zh", "lab.lunarEclipseTitle")} · ${t("zh", "lab.title")}`,
-  description: t("zh", "lab.lunarEclipseDescription"),
+  title: `${t("en", "lab.lunarEclipseTitle")} · ${t("en", "lab.title")}`,
+  description: t("en", "lab.lunarEclipseDescription"),
+  locale: "en",
   path: "/lab/lunar-eclipse",
 });
 
