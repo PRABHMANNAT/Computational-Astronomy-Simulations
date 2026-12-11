@@ -9,6 +9,10 @@
 
 ### Improved
 
+- Added distinct experiment artwork and object-specific observatory images with image credits.
+
+- Added a black-hole loading screen with clearer status messages for the main scene and lab simulations.
+
 - Refined the galaxy reference-frame button and display checkboxes.
 
 - Simplified object profiles with short descriptions, optional imagery, and Wikipedia links.

@@ -9,18 +9,12 @@
 
 import type { JSX } from 'react';
 import dynamic from 'next/dynamic';
-import { useLocaleInit, useT } from '@/hooks/useI18n';
+import { CosmicLoadingScreen } from '@/components/UI/CosmicLoadingScreen';
+import { useLocaleInit } from '@/hooks/useI18n';
 
 /** 页面 chunk 加载提示（meteor-shower 页同范式） */
 function PageLoading(): JSX.Element {
-  const tr = useT();
-  return (
-    <div className="flex h-screen w-screen items-center justify-center bg-black">
-      <p className="animate-pulse rounded-lg bg-black/60 px-4 py-2 text-sm text-gray-300">
-        {tr('lab.loadingScene')}
-      </p>
-    </div>
-  );
+  return <CosmicLoadingScreen />;
 }
 
 const ObservatoryLab = dynamic(

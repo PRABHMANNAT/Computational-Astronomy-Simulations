@@ -3,7 +3,9 @@
 import type { JSX } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { CosmicLoadingScreen } from '@/components/UI/CosmicLoadingScreen';
 import { useT } from '@/hooks/useI18n';
+import observedImages from '@/data/gallery-image-credits.json';
 import {
   previewEntryForBody,
   registeredPreviewIds,
@@ -16,14 +18,7 @@ import {
 
 /** 场景 chunk 加载提示（meteor-shower 页同范式） */
 function SceneLoading(): JSX.Element {
-  const tr = useT();
-  return (
-    <div className="flex h-screen w-screen items-center justify-center bg-black">
-      <p className="animate-pulse rounded-lg bg-black/60 px-4 py-2 text-sm text-gray-300">
-        {tr('lab.loadingScene')}
-      </p>
-    </div>
-  );
+  return <CosmicLoadingScreen />;
 }
 
 const ObservatoryHarness = dynamic(
@@ -34,6 +29,7 @@ const ObservatoryHarness = dynamic(
 /** Observatory gallery and individual detail scenes. */
 function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null }): JSX.Element {
   const tr = useT();
+  const images: Readonly<Record<string, { file: string; label: string; credit: string; source: string; title: string }>> = observedImages;
 
   return (
     <main className="lab-page hud-scroll fixed inset-0 overflow-y-auto bg-space-dark pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] text-gray-200">
@@ -67,18 +63,24 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
           <h2 className="sr-only">{tr('lab.observatoryPickBody')}</h2>
           {registeredPreviewIds().map((id) => {
             const entry = PREVIEW_REGISTRY.get(id)!;
+            const image = images[id];
             return (
               <article
                 key={id}
                 className="lab-card flex flex-col"
               >
                 <div className="lab-card-media">
-                  <img src={id === 'orion-nebula' ? '/images/targets/orion-nebula.jpg' : ['horsehead', 'crab-pulsar'].includes(id) ? '/images/cosmic-gallery.png' : `/images/targets/${id}.png`} alt="" loading="lazy" />
-                  <span>{['horsehead', 'crab-pulsar'].includes(id) ? 'SPACE ILLUSTRATION' : 'SIMULATION VIEW'}</span>
+                  <img src={image?.file ?? `/images/gallery/target/${id}.webp`} alt="" loading="lazy" />
+                  <span>{id === 'm87' ? 'HOST GALAXY' : image?.label ?? 'ILLUSTRATION'}</span>
                 </div>
                 <h3 className="text-base font-semibold text-white">
                   {entry.titleKey ? tr(entry.titleKey) : entry.title}
                 </h3>
+                {image && (
+                  <a className="gallery-credit" href={image.source} target="_blank" rel="noopener noreferrer" title={image.title}>
+                    Image: {image.credit} ↗
+                  </a>
+                )}
                 <Link
                   href={observatoryBodyPath(id)}
                   className="lab-open mt-4 self-start"

@@ -1209,6 +1209,9 @@ export const zh = {
     fpsLow: "{fps} FPS（偏低）",
   },
   loading: {
+    title: "正在准备宇宙",
+    detail: "正在加载模拟场景与天体详情…",
+    label: "COSMIC ATLAS",
     textures: "加载纹理资源",
     scene: "正在加载星系场景…",
   },

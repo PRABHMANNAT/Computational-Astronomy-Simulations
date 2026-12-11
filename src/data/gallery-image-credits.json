@@ -1,0 +1,113 @@
+{
+  "wr-124": {
+    "file": "/images/gallery/target/wr-124.jpg",
+    "label": "OBSERVATION",
+    "credit": "ESA/Hubble & NASA, Acknowledgement: Judy Schmidt",
+    "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000640",
+    "title": "A Hubble Cosmic Couple",
+    "bytes": 246566
+  },
+  "orion-nebula": {
+    "file": "/images/gallery/target/orion-nebula.jpg",
+    "label": "OBSERVATION",
+    "credit": "ESA/NASA/JPL-Caltech",
+    "source": "https://images.nasa.gov/details/PIA25434",
+    "title": "Orion Nebula in Infrared",
+    "bytes": 72868
+  },
+  "ring-nebula": {
+    "file": "/images/gallery/target/ring-nebula.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/JPL-Caltech/ESA, the Hubble Heritage Team STScI/AURA",
+    "source": "https://images.nasa.gov/details/PIA14443",
+    "title": "Looking Down a Barrel of Gas at a Doomed Star",
+    "bytes": 20671
+  },
+  "horsehead": {
+    "file": "/images/gallery/target/horsehead.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/ESA/STScI",
+    "source": "https://images.nasa.gov/details/PIA16008",
+    "title": "Hubble Sees a Horsehead of a Different Color",
+    "bytes": 138225
+  },
+  "crab-pulsar": {
+    "file": "/images/gallery/target/crab-pulsar.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/ESA/JPL/Arizona State Univ.",
+    "source": "https://images.nasa.gov/details/PIA03606",
+    "title": "Most Detailed Image of the Crab Nebula",
+    "bytes": 251640
+  },
+  "m31": {
+    "file": "/images/gallery/target/m31.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/JPL-Caltech",
+    "source": "https://images.nasa.gov/details/PIA26276",
+    "title": "The Infrared Face of the Andromeda Galaxy",
+    "bytes": 97160
+  },
+  "m33": {
+    "file": "/images/gallery/target/m33.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/JPL-Caltech",
+    "source": "https://images.nasa.gov/details/PIA11970",
+    "title": "M33: A Close Neighbor Reveals its True Size and Splendor",
+    "bytes": 187637
+  },
+  "lmc": {
+    "file": "/images/gallery/target/lmc.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/JPL-Caltech/STScI",
+    "source": "https://images.nasa.gov/details/PIA07136",
+    "title": "Our Chaotic Neighbor",
+    "bytes": 367707
+  },
+  "smc": {
+    "file": "/images/gallery/target/smc.jpg",
+    "label": "OBSERVATION",
+    "credit": "ESA/NASA/JPL-Caltech/CSIRO/NANTEN2/C. Clark (STScI)",
+    "source": "https://images.nasa.gov/details/PIA25164",
+    "title": "Small Magellanic Cloud Imaged by Herschel, Planck, IRAS, COBE",
+    "bytes": 151094
+  },
+  "m87": {
+    "file": "/images/gallery/target/m87.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/JPL-Caltech/IPAC/Event Horizon Telescope Collaboration",
+    "source": "https://images.nasa.gov/details/PIA23122",
+    "title": "Spitzer Captures Messier 87",
+    "bytes": 72725
+  },
+  "pleiades": {
+    "file": "/images/gallery/target/pleiades.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/JPL-Caltech",
+    "source": "https://images.nasa.gov/details/PIA09263",
+    "title": "The Seven Sisters Pose for Spitzer",
+    "bytes": 156505
+  },
+  "antennae": {
+    "file": "/images/gallery/target/antennae.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/European Space Agency",
+    "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001327",
+    "title": "NASA Hubble Sees Sparring Antennae Galaxies",
+    "bytes": 55266
+  },
+  "cluster-lensing": {
+    "file": "/images/gallery/target/cluster-lensing.jpg",
+    "label": "OBSERVATION",
+    "credit": "NASA/ESA/JPL-Caltech",
+    "source": "https://images.nasa.gov/details/PIA18794",
+    "title": "Smile, and the Universe Smiles With You",
+    "bytes": 26740
+  },
+  "m13": {
+    "file": "/images/gallery/target/m13.png",
+    "label": "OBSERVATION",
+    "credit": "Chuck Ayoub · CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:M13-Globular-Cluster.png",
+    "title": "Messier 13"
+  }
+}

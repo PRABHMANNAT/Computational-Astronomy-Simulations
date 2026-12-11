@@ -3,7 +3,8 @@
 
 import type { JSX } from 'react';
 import dynamic from 'next/dynamic';
-import { useT, useLocaleInit } from '@/hooks/useI18n';
+import { CosmicLoadingScreen } from '@/components/UI/CosmicLoadingScreen';
+import { useLocaleInit } from '@/hooks/useI18n';
 
 /**
  * 场景加载占位（i18n）：store 为模块级全局，Canvas 挂载前即可
@@ -12,12 +13,7 @@ import { useT, useLocaleInit } from '@/hooks/useI18n';
  */
 function SceneLoading(): JSX.Element {
   useLocaleInit();
-  const tr = useT();
-  return (
-    <div className="flex h-screen w-screen items-center justify-center bg-space-dark">
-      <p className="text-lg text-gray-400">{tr('loading.scene')}</p>
-    </div>
-  );
+  return <CosmicLoadingScreen />;
 }
 
 // 3D 场景仅客户端渲染（Three.js 依赖 WebGL）

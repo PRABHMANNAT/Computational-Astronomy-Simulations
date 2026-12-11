@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+.cosmic-loading { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #040404; color: #f5f7f6; }
+.cosmic-loading-content { position: relative; display: flex; height: 100%; flex-direction: column; align-items: center; padding: max(28px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); text-align: center; pointer-events: none; }
+.cosmic-loading-brand { color: #f5f7f6; font-size: 10px; font-weight: 700; letter-spacing: .24em; }
+.cosmic-loading-message { width: min(100%, 420px); margin-top: auto; padding: 26px 18px 0; background: linear-gradient(0deg, #040404e8, #04040400); }
+.cosmic-loading-indicator { width: 118px; height: 2px; margin: 0 auto 20px; overflow: hidden; background: #ffffff35; }
+.cosmic-loading-indicator span { display: block; width: 38%; height: 100%; background: #f0f5f3; animation: cosmic-loading-sweep 1.8s ease-in-out infinite; }
+.cosmic-loading-message h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 500; letter-spacing: -.035em; line-height: 1.2; }
+.cosmic-loading-message p { margin-top: 8px; color: #c0c9c6; font-size: 13px; line-height: 1.5; }
+@keyframes cosmic-loading-sweep { from { transform: translateX(-100%); } to { transform: translateX(365%); } }
+@media (prefers-reduced-motion: reduce) { .cosmic-loading-indicator span { width: 100%; animation: none; } }
+
 @font-face {
   font-family: 'Manrope';
   src: url('/fonts/manrope-latin.woff2') format('woff2');
@@ -294,6 +305,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .lab-card-media img { width:100%; height:100%; object-fit:cover; object-position:center; transition:transform .4s; }
 .lab-card:hover .lab-card-media img { transform:scale(1.04); }
 .lab-card-media span { position:absolute; right:10px; bottom:10px; padding:4px 6px; border-radius:5px; color:#edf4f1; background:#07100dcc; font-size:8px; letter-spacing:.1em; }
+.lab-page a.gallery-credit { display:block; margin-top:8px; color:#a9b9b3; font-size:10px; line-height:1.45; overflow-wrap:anywhere; }
+.lab-page a.gallery-credit:hover { color:#fff; text-decoration:underline; }
+.lab-page a.gallery-credit:focus-visible { outline:2px solid #a6e3d3; outline-offset:3px; }
 .lab-grid .lab-card:nth-child(4n+1) img, .observatory-grid .lab-card:nth-child(4n+1) img { object-position:left center; }
 .lab-grid .lab-card:nth-child(4n+3) img, .observatory-grid .lab-card:nth-child(4n+3) img { object-position:right center; }
 

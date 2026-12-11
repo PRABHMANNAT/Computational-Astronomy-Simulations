@@ -11,18 +11,12 @@
 
 import type { JSX } from 'react';
 import dynamic from 'next/dynamic';
-import { useLocaleInit, useT } from '@/hooks/useI18n';
+import { CosmicLoadingScreen } from '@/components/UI/CosmicLoadingScreen';
+import { useLocaleInit } from '@/hooks/useI18n';
 
 /** 场景 chunk 加载提示（DOM 层，可订阅 locale） */
 function SceneLoading(): JSX.Element {
-  const tr = useT();
-  return (
-    <div className="flex h-screen w-screen items-center justify-center bg-black">
-      <p className="animate-pulse rounded-lg bg-black/60 px-4 py-2 text-sm text-gray-300">
-        {tr('lab.loadingScene')}
-      </p>
-    </div>
-  );
+  return <CosmicLoadingScreen />;
 }
 
 const SolarEclipseLab = dynamic(

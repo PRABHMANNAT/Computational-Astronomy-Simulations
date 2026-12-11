@@ -1066,6 +1066,9 @@ export const en: I18nDict = {
     fpsLow: "{fps} FPS (low)",
   },
   loading: {
+    title: "Preparing your universe",
+    detail: "Loading the simulation and celestial details…",
+    label: "COSMIC ATLAS",
     textures: "Loading textures",
     scene: "Loading the galaxy scene…",
   },
