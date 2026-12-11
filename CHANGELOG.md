@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Updated the project guide with a recorded tour, current screenshots, setup instructions, and attribution.
+
 - Added distinct experiment artwork and object-specific observatory images with image credits.
 
 - Added a black-hole loading screen with clearer status messages for the main scene and lab simulations.

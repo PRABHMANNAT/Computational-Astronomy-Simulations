@@ -2,14 +2,13 @@
   "name": "stellar-odyssey",
   "version": "0.1.18",
   "private": true,
-  "description": "A scroll-wheel journey from a planet's surface to the edge of the observable universe — open-source, data-driven 3D cosmos built with React + Three.js",
-  "homepage": "https://stellar.guushu.com",
+  "description": "Explore the Solar System, galaxies, and interactive astronomy experiments in an immersive 3D browser experience.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HowardZlh/stellar-odyssey.git"
+    "url": "git+https://github.com/PRABHMANNAT/Computational-Astronomy-Simulations.git"
   },
   "bugs": {
-    "url": "https://github.com/HowardZlh/stellar-odyssey/issues"
+    "url": "https://github.com/PRABHMANNAT/Computational-Astronomy-Simulations/issues"
   },
   "scripts": {
     "dev": "next dev",
