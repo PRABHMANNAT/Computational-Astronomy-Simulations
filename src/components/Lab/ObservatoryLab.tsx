@@ -33,7 +33,6 @@ import {
   OBSERVATORY_PAGE_PATH,
   observatoryBodyPath,
 } from '@/utils/lab';
-import { UNLOCK_PAGE_PATH } from '@/utils/unlockPage';
 
 /**
  * 天体观察站主组件（O1，REQUIREMENTS_OBSERVATORY.md）
@@ -259,26 +258,12 @@ function ObservatoryLocked({ result }: { result: ObservatoryAccessResult }): JSX
         🔒 {tr('lab.observatoryLockedTitle')}
       </h1>
       <p className="max-w-md text-sm leading-6 text-gray-300">
-        {tr(
-          result.denyReason === 'premium-exhausted'
-            ? 'lab.observatoryLockedPremium'
-            : 'lab.observatoryLockedDaily',
-        )}
+        This observatory view is unavailable. Please return to the gallery.
       </p>
       <p className="text-xs text-gray-500">
-        {trf('lab.observatoryQuotaLine', { count: result.remaining })} ·{' '}
-        {trf('lab.observatoryPremiumQuotaLine', { count: result.premiumRemaining })}
+        {trf('lab.observatoryQuotaLine', { count: result.remaining })}
       </p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-        <a
-          href={UNLOCK_PAGE_PATH}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={tr('unlock.lockedGoUnlockAria')}
-          className="inline-flex min-h-11 items-center rounded bg-space-accent/90 px-5 text-xs text-black transition-colors hover:bg-space-accent"
-        >
-          {tr('unlock.lockedGoUnlock')}
-        </a>
         <Link
           href={OBSERVATORY_PAGE_PATH}
           className="inline-flex min-h-11 items-center px-2 text-xs text-space-accent hover:underline"

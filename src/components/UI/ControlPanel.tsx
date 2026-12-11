@@ -22,7 +22,6 @@ import {
 } from '@/utils/galaxyCatalog';
 import { FERMI_BUBBLES_SOURCE_EN, FERMI_BUBBLES_SOURCE_ZH } from '@/utils/fermiBubbles';
 import { SN_DEFAULT_DURATION_SEC } from '@/utils/supernova';
-import { UNLOCK_PAGE_PATH } from '@/utils/unlockPage';
 import { LAB_PAGE_PATH } from '@/utils/lab';
 import { rollSupernovaParams } from '@/components/Scene/Supernova';
 import { rollCmeParams, rollFlareParams } from '@/components/CelestialBody/SunActivity';
@@ -257,14 +256,12 @@ function ControlPanelSections(): JSX.Element {
   const entitlement = useSimulationStore((s) => s.entitlement);
   const requestDemoEvent = useSimulationStore((s) => s.requestDemoEvent);
   const demoRemaining = useSimulationStore((s) => s.demoRemainingToday);
-  const entitlementDays = useSimulationStore((s) => s.entitlementRemainingDays);
   // A3：demo 限免窗口期内配额尽锁态随 gate 结果解除（演示不计次，
   // 消费派生布尔，渲染期零时钟纪律）
   const remoteDemoFreeActive = useSimulationStore((s) => s.remoteDemoFreeActive);
   const demoQuotaExhausted =
     entitlement === null && demoRemaining === 0 && !remoteDemoFreeActive;
   // 配额锁态 tooltip（复用配额版锁定提示正文，BodyCycleSwitcher 同形态）
-  const demoLockedTooltip = demoQuotaExhausted ? tr('unlock.lockedQuotaBody') : undefined;
 
   // R3-8：视角专属选项可见性判定（单一事实来源 panelScopes 注册表）
   const visible = (id: PanelOptionId): boolean => panelOptionVisible(id, viewLevel);
@@ -628,60 +625,41 @@ function ControlPanelSections(): JSX.Element {
               配额尽改为解锁引导行（文案 + /unlock 链接） */}
           {entitlement === null && (
             <p className="mb-2 text-[10px] text-gray-500 max-md:text-xs">
-              {demoQuotaExhausted ? (
-                <>
-                  {tr('unlock.demoQuotaExhausted')}{' '}
-                  <a
-                    href={UNLOCK_PAGE_PATH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={tr('unlock.panelGoAria')}
-                    className="text-violet-300 underline hover:text-violet-200"
-                  >
-                    {tr('unlock.panelGo')}
-                  </a>
-                </>
-              ) : (
-                trf('unlock.demoQuotaRemaining', { count: demoRemaining })
-              )}
+              {demoQuotaExhausted
+                ? "Today's free demos are used up. Come back tomorrow."
+                : trf('unlock.demoQuotaRemaining', { count: demoRemaining })}
             </p>
           )}
-          {visible('supernovaDemo') && (
+          {visible('supernovaDemo') && !demoQuotaExhausted && (
             <button
               type="button"
               onClick={handleSupernovaDemo}
               disabled={activeSupernova !== null || !supernovaDemoInScope}
-              title={demoLockedTooltip}
               className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
                 activeSupernova || !supernovaDemoInScope
                   ? 'cursor-not-allowed bg-white/5 text-gray-500'
-                  : demoQuotaExhausted
-                    ? 'bg-white/5 text-gray-500 hover:bg-white/10'
-                    : 'bg-amber-400/20 text-amber-200 hover:bg-amber-400/30'
+                  : 'bg-amber-400/20 text-amber-200 hover:bg-amber-400/30'
               }`}
             >
-              {demoQuotaExhausted ? '🔒' : '💥'}{' '}
+              💥{' '}
               {activeSupernova
                 ? tr('controlPanel.supernovaActive')
                 : tr('controlPanel.supernovaTrigger')}
             </button>
           )}
           {/* 太阳耀斑/CME 手动演示（S2 §4.3-2/3 触发方式） */}
-          {visible('flareDemo') && (
+          {visible('flareDemo') && !demoQuotaExhausted && (
             <button
               type="button"
               onClick={handleFlareDemo}
               disabled={activeSolarFlare !== null || sunCutawayMode || !solarDemoInScope}
-              title={demoLockedTooltip}
               className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
                 activeSolarFlare || sunCutawayMode || !solarDemoInScope
                   ? 'cursor-not-allowed bg-white/5 text-gray-500'
-                  : demoQuotaExhausted
-                    ? 'bg-white/5 text-gray-500 hover:bg-white/10'
-                    : 'bg-orange-400/20 text-orange-200 hover:bg-orange-400/30'
+                  : 'bg-orange-400/20 text-orange-200 hover:bg-orange-400/30'
               }`}
             >
-              {demoQuotaExhausted ? '🔒' : '☀️'}{' '}
+              ☀️{' '}
               {activeSolarFlare
                 ? trf('controlPanel.flareActive', {
                     cls: activeSolarFlare.flareClass,
@@ -692,21 +670,18 @@ function ControlPanelSections(): JSX.Element {
                   : tr('controlPanel.flareTrigger')}
             </button>
           )}
-          {visible('cmeDemo') && (
+          {visible('cmeDemo') && !demoQuotaExhausted && (
             <button
               type="button"
               onClick={handleCmeDemo}
               disabled={activeCme !== null || sunCutawayMode || !solarDemoInScope}
-              title={demoLockedTooltip}
               className={`mt-2 w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
                 activeCme || sunCutawayMode || !solarDemoInScope
                   ? 'cursor-not-allowed bg-white/5 text-gray-500'
-                  : demoQuotaExhausted
-                    ? 'bg-white/5 text-gray-500 hover:bg-white/10'
-                    : 'bg-rose-400/20 text-rose-200 hover:bg-rose-400/30'
+                  : 'bg-rose-400/20 text-rose-200 hover:bg-rose-400/30'
               }`}
             >
-              {demoQuotaExhausted ? '🔒' : '🌊'}{' '}
+              🌊{' '}
               {activeCme
                 ? trf('controlPanel.cmeActive', { speed: Math.round(activeCme.speedKmS) })
                 : sunCutawayMode
@@ -717,24 +692,21 @@ function ControlPanelSections(): JSX.Element {
           {/* 银河系—仙女座碰撞合并快进预览（可选需求 3.1.3） */}
           {visible('mergerDemo') && (
             <>
-              <button
+              {!demoQuotaExhausted && <button
                 type="button"
                 onClick={handleMergerDemo}
                 disabled={mergePreviewActive || !mergerDemoInScope}
-                title={demoLockedTooltip}
-                className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
+                  className={`w-full rounded px-2 py-1.5 text-xs max-md:py-3 max-md:text-sm ${
                   mergePreviewActive || !mergerDemoInScope
                     ? 'cursor-not-allowed bg-white/5 text-gray-500'
-                    : demoQuotaExhausted
-                      ? 'bg-white/5 text-gray-500 hover:bg-white/10'
-                      : 'bg-sky-400/20 text-sky-200 hover:bg-sky-400/30'
+                    : 'bg-sky-400/20 text-sky-200 hover:bg-sky-400/30'
                 }`}
               >
-                {demoQuotaExhausted ? '🔒' : '⏩'}{' '}
+                ⏩{' '}
                 {mergePreviewActive
                   ? tr('controlPanel.mergerActive')
                   : tr('controlPanel.mergerTrigger')}
-              </button>
+              </button>}
               {mergePreviewReturnSimDays !== null && !mergePreviewActive && (
                 <button
                   type="button"
@@ -764,34 +736,6 @@ function ControlPanelSections(): JSX.Element {
         </a>
       </section>
 
-      {/* U2-4：支持者解锁入口（权益状态 + 跳转 /unlock；对价口径文案，
-          与 ContactBadge / donate 页零交叉——同源纪律登记） */}
-      <section className="mt-4">
-        <h2 className="mb-2 text-xs text-gray-400 max-md:text-sm">{tr('unlock.panelSection')}</h2>
-        <p className="mb-2 text-[10px] text-gray-500 max-md:text-xs">
-          {entitlement === null
-            ? tr('unlock.panelStatusFree')
-            : trf('unlock.panelStatusActive', {
-                tier: tr(
-                  entitlement.tier === 'week'
-                    ? 'unlock.tierWeek'
-                    : entitlement.tier === 'month'
-                      ? 'unlock.tierMonth'
-                      : 'unlock.tierYear',
-                ),
-                days: entitlementDays ?? 0,
-              })}
-        </p>
-        <a
-          href={UNLOCK_PAGE_PATH}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={tr('unlock.panelGoAria')}
-          className="block w-full rounded bg-violet-400/20 px-2 py-1.5 text-center text-xs text-violet-200 hover:bg-violet-400/30 max-md:py-3 max-md:text-sm"
-        >
-          ✨ {tr('unlock.panelGo')}
-        </a>
-      </section>
     </>
   );
 }

@@ -96,7 +96,7 @@ export function BodyCycleSwitcher(): JSX.Element | null {
         selectedSolarFeature ? 'bottom-64' : 'bottom-5'
       }`}
     >
-      {cycleEnabled && (
+      {cycleEnabled && !cycleLocked && (
         <button
           type="button"
           onClick={() => cycleScopeBody(-1)}
@@ -112,7 +112,7 @@ export function BodyCycleSwitcher(): JSX.Element | null {
         {name}
         {position && <span className="ml-1.5 text-[10px] text-gray-400">{position}</span>}
       </span>
-      {cycleEnabled && (
+      {cycleEnabled && !cycleLocked && (
         <button
           type="button"
           onClick={() => cycleScopeBody(1)}

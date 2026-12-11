@@ -73,15 +73,6 @@ export function ContactBadge(): JSX.Element | null {
   const links = (
     <div className="mt-2 space-y-1 max-md:space-y-0">
       <a
-        href={UNLOCK_PAGE_PATH}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={tr('contactBadge.unlockAria')}
-        className="block text-space-accent hover:underline max-md:py-3"
-      >
-        🔓 {tr('contactBadge.unlockLabel')}
-      </a>
-      <a
         href={`mailto:${CONTACT_EMAIL}`}
         className="block text-space-accent hover:underline max-md:py-3"
       >

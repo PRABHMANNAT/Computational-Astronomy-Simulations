@@ -23,7 +23,6 @@ import { pickLocalized } from '@/i18n';
 import { useLocaleInit, useT } from '@/hooks/useI18n';
 import { useSimulationStore } from '@/store';
 import { DONATION_PLATFORMS } from '@/data/donationPlatforms';
-import { UNLOCK_PAGE_PATH } from '@/components/UI/ContactBadge';
 import { ContributorsRosterSection } from '@/components/UI/ContributorsRosterSection';
 import type { DonationPlatformId } from '@/utils/donors';
 
@@ -42,14 +41,10 @@ const PLATFORM_EMOJI: Record<DonationPlatformId, string> = {
 };
 
 /** 备选通道卡片说明行（面包多备选 / Ko-fi 海外备选） */
-const PLATFORM_NOTE_KEYS: Partial<Record<DonationPlatformId, MessageKey>> = {
-  mbd: 'donate.mbdNote',
-  kofi: 'donate.kofiNote',
-};
+const PLATFORM_NOTE_KEYS: Partial<Record<DonationPlatformId, MessageKey>> = {};
 
 /** 特殊形态面板的注册表条目（按 id 查找，防注册表顺序调整时错位） */
 const AFDIAN_PLATFORM = DONATION_PLATFORMS.find((p) => p.id === 'afdian');
-const ALIPAY_PLATFORM = DONATION_PLATFORMS.find((p) => p.id === 'alipay');
 
 export default function DonatePage(): JSX.Element {
   // i18n：独立页面同样按 ?lang= > localStorage > zh 初始化
@@ -118,9 +113,9 @@ export default function DonatePage(): JSX.Element {
           <h1 className="text-3xl font-semibold text-space-accent">
             ☄️ {tr('donate.title')}
           </h1>
-          <p className="mt-2 text-sm text-gray-400">{tr('donate.subtitle')}</p>
+          <p className="mt-2 text-sm text-gray-400">Support the project</p>
           <p className="mx-auto mt-4 max-w-xl text-left text-xs leading-5 text-gray-400">
-            {tr('donate.intro')}
+            Support helps maintain and develop the project.
           </p>
         </header>
 
@@ -143,7 +138,7 @@ export default function DonatePage(): JSX.Element {
                   )}
               </h3>
               <p className="mt-2 text-xs leading-5 text-gray-400">
-                {tr('donate.afdianGuide')}
+                Support the project on Afdian.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <a
@@ -154,35 +149,7 @@ export default function DonatePage(): JSX.Element {
                 >
                   {tr('donate.afdianCta')} →
                 </a>
-                <a
-                  href={UNLOCK_PAGE_PATH}
-                  className="inline-flex items-center rounded border border-white/15 px-3 py-1.5 text-xs text-gray-300 transition-colors hover:text-white max-md:min-h-11 max-md:px-4 max-md:py-3"
-                >
-                  {tr('donate.afdianRedeemCta')} →
-                </a>
               </div>
-            </div>
-
-            {/* ② 支付宝扫码：引导面板 + 跳 /unlock（modal 不进本页） */}
-            <div className="rounded-lg border border-white/10 bg-space-panel p-4 backdrop-blur">
-              <h3 className="text-sm text-gray-200">
-                {PLATFORM_EMOJI.alipay}{' '}
-                {ALIPAY_PLATFORM !== undefined &&
-                  pickLocalized(
-                    locale,
-                    ALIPAY_PLATFORM.nameZh,
-                    ALIPAY_PLATFORM.nameEn,
-                  )}
-              </h3>
-              <p className="mt-2 text-xs leading-5 text-gray-400">
-                {tr('donate.alipayGuide')}
-              </p>
-              <a
-                href={UNLOCK_PAGE_PATH}
-                className="mt-3 inline-block rounded bg-space-accent/90 px-3 py-1.5 text-xs text-black transition-colors hover:bg-space-accent max-md:min-h-11 max-md:px-4 max-md:py-3"
-              >
-                {tr('donate.alipayCta')} →
-              </a>
             </div>
 
             {/* ③④⑤ 备选与预留卡片（面包多备选 / Ko-fi 海外备选 / 预留位） */}

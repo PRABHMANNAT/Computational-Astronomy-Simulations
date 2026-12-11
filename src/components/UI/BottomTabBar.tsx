@@ -26,6 +26,10 @@ export function BottomTabBar(): JSX.Element | null {
   const mobilePanel = useSimulationStore((s) => s.mobilePanel);
   const toggleMobilePanel = useSimulationStore((s) => s.toggleMobilePanel);
   const cycleScopeBody = useSimulationStore((s) => s.cycleScopeBody);
+  const cycleLocked = useSimulationStore(
+    (s) => (s.cycleScope === 'galaxy' || s.cycleScope === 'universe') &&
+      s.entitlement === null && !s.remoteTourFreeActive,
+  );
   const { name, position, cycleEnabled } = useCycleCurrentBody();
 
   if (!isCompact) return null;
@@ -49,7 +53,7 @@ export function BottomTabBar(): JSX.Element | null {
           {tr('tabBar.help')}
         </button>
         {/* 巡游区：← 当前天体名 →（与桌面 BodyCycleSwitcher 同源序列） */}
-        {cycleEnabled && (
+        {cycleEnabled && !cycleLocked && (
           <button
             type="button"
             onClick={() => cycleScopeBody(-1)}
@@ -63,7 +67,7 @@ export function BottomTabBar(): JSX.Element | null {
           <span className="w-full truncate text-sm text-space-accent">{name}</span>
           {position && <span className="text-[10px] leading-none text-gray-400">{position}</span>}
         </div>
-        {cycleEnabled && (
+        {cycleEnabled && !cycleLocked && (
           <button
             type="button"
             onClick={() => cycleScopeBody(1)}

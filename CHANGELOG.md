@@ -9,6 +9,8 @@
 
 ### Improved
 
+- Removed unlock promotions and hid controls that are unavailable in the free experience.
+
 - Refined the controls with a dark interface, updated typography, and a new orbital app icon.
 
 - Redesigned the simulation controls as a compact, initially closed side panel with an English interface and expandable status details.
