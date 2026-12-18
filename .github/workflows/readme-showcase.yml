@@ -33,6 +33,8 @@ jobs:
           label: commits
           window: auto # start at the first commit, at least 8 weeks wide (v1.2.0)
           out-dir: dist
+      - name: Disable Vercel deployments for the artwork branch
+        run: jq '{git}' vercel.json > dist/vercel.json
       - uses: crazy-max/ghaction-github-pages@v5
         with:
           target_branch: output

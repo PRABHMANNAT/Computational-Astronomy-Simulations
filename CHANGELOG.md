@@ -7,8 +7,13 @@
 
 ## [Unreleased]
 
+### 发布流程
+
+- README 图表分支跳过 Vercel 自动部署，避免静态图表更新触发应用构建。
+
 ### Improved
 
+- Browsers can reuse astronomy catalogs and maps for one hour and simulation textures, images, fonts, and models for one day on Vercel.
 - Refined meteor-shower and eclipse controls, made observation panels collapsible, and improved lab card spacing.
 - Improved mobile scene visibility and kept eclipse timelines clear of open control panels.
 - Removed the share button from observatory scenes.
