@@ -1,24 +1,19 @@
-/**
- * store locale 状态单测（B2 i18n 基建）：默认 zh（既有中文测试断言
- * 零改动的前提）/ setLocale 状态更新 + localStorage 持久化 +
- * `<html lang>` 同步副作用。
- */
-
 import { LOCALE_STORAGE_KEY } from '@/i18n';
 import { useSimulationStore } from '@/store';
 
 afterEach(() => {
-  useSimulationStore.setState({ locale: 'zh' });
+  useSimulationStore.setState({ locale: useSimulationStore.getInitialState().locale });
   window.localStorage.clear();
   document.documentElement.lang = 'zh-CN';
 });
 
 describe('locale 状态（B2）', () => {
-  it('默认 locale 为 zh（勿改：既有测试零改动的前提）', () => {
-    expect(useSimulationStore.getState().locale).toBe('zh');
+  it('starts in English', () => {
+    expect(useSimulationStore.getInitialState().locale).toBe('en');
   });
 
   it('setLocale 更新状态并持久化 + 同步 <html lang>', () => {
+    useSimulationStore.setState({ locale: 'zh' });
     useSimulationStore.getState().setLocale('en');
     expect(useSimulationStore.getState().locale).toBe('en');
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en');

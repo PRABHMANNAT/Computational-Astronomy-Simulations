@@ -31,6 +31,10 @@ jest.mock("@/components/Audio/audioEngine", () => ({
 }));
 
 beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
+beforeEach(() => {
   playLunarCultureBell.mockClear();
   setLunarSoundscapeGains.mockClear();
   playLunarContactChime.mockClear();

@@ -7,10 +7,15 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 
+import { useSimulationStore } from "@/store";
 import {
   ECLIPSE_SAFETY_SEEN_KEY,
   EclipseSafetyNotice,
 } from "../EclipseSafetyNotice";
+
+beforeEach(() => {
+  useSimulationStore.setState({ locale: "zh" });
+});
 
 afterEach(() => {
   window.localStorage.clear();

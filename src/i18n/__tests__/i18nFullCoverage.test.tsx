@@ -41,6 +41,10 @@ const CJK_RE = /[\u4e00-\u9fff]/;
 
 const initialState = useSimulationStore.getState();
 
+beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
 afterEach(() => {
   useSimulationStore.setState(initialState, true);
   window.localStorage.clear();
