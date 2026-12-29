@@ -18,6 +18,8 @@
 
 ### Improved
 
+- Upgraded Next.js and its ESLint configuration to 16.5.3 and refreshed cross-spawn and semver. The static export ships fewer files and loads one fewer JavaScript chunk on the simulation homepage.
+
 - Load small overview maps first and stream full surfaces during flights and close-ups. Sharper filtering preserves detail at the edges of high-resolution globes.
 - Fit planets and Saturn's rings above the mobile information sheet while preserving the simulation's physical scale.
 - Reuse unchanged, versioned textures, catalogs, models and gallery artwork for up to one year on Vercel.
