@@ -44,6 +44,7 @@
  * - 加载失败静默降级到程序化纹理（proceduralTextures.ts 保留为降级路径）
  */
 
+import { assetUrl } from '@/utils/assetUrl';
 import type { DeviceTier } from '@/utils/deviceCapability';
 import { qualityTierSpec } from '@/utils/qualityTier';
 
@@ -95,7 +96,7 @@ export const DWARF_TEXTURE_LICENSE =
  */
 export function textureUrl(bodyId: string, kind: BodyTextureKind): string | null {
   const entry = BODY_TEXTURES.find((t) => t.bodyId === bodyId && t.kind === kind);
-  return entry ? entry.url : null;
+  return entry ? assetUrl(entry.url) : null;
 }
 
 /**
@@ -125,7 +126,7 @@ export const BODY_DETAIL_TEXTURES: readonly BodyTextureEntry[] = [
 /** 查询 4K 近观细节层 URL；无 4K 源时返回 null（近观维持 2K） */
 export function detailTextureUrl(bodyId: string, kind: BodyTextureKind): string | null {
   const entry = BODY_DETAIL_TEXTURES.find((t) => t.bodyId === bodyId && t.kind === kind);
-  return entry ? entry.url : null;
+  return entry ? assetUrl(entry.url) : null;
 }
 
 /**
@@ -158,7 +159,7 @@ export const BODY_NORMAL_MAPS: readonly { bodyId: string; url: string }[] = [
 /** 查询法线贴图 URL；无法线数据的天体返回 null */
 export function normalMapUrl(bodyId: string): string | null {
   const entry = BODY_NORMAL_MAPS.find((t) => t.bodyId === bodyId);
-  return entry ? entry.url : null;
+  return entry ? assetUrl(entry.url) : null;
 }
 
 /** 法线贴图按设备档过滤（M2-4：法线同属 4K 细节层，medium/low 禁用） */
