@@ -13,7 +13,11 @@
 
 ### Improved
 
-- Browsers can reuse astronomy catalogs and maps for one hour and simulation textures, images, fonts, and models for one day on Vercel.
+- Load small overview maps first and stream full surfaces during flights and close-ups. Sharper filtering preserves detail at the edges of high-resolution globes.
+- Fit planets and Saturn's rings above the mobile information sheet while preserving the simulation's physical scale.
+- Reuse unchanged, versioned textures, catalogs, models and gallery artwork for up to one year on Vercel.
+- Share catalog downloads between simultaneous scene requests and keep a failed load retryable.
+- Reduce the control sprite download while retaining high-density icons.
 - Refined meteor-shower and eclipse controls, made observation panels collapsible, and improved lab card spacing.
 - Improved mobile scene visibility and kept eclipse timelines clear of open control panels.
 - Removed the share button from observatory scenes.
