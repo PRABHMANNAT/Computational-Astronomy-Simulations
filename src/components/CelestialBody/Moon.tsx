@@ -37,6 +37,9 @@ import {
 import { detailTextureUrlForTier, normalMapUrlForTier, textureUrl } from '@/data/textures';
 import { satelliteModelEntry } from '@/data/models';
 import { getMoonById } from '@/data/moons';
+import { useSurfaceLevel } from '@/hooks/useSurfaceLevel';
+import { useSurfaceTexture } from '@/hooks/useSurfaceTexture';
+import { visibleDiameter, needsDetail } from '@/utils/textureDemand';
 import { useBitmapTexture } from '@/hooks/useBitmapTexture';
 import { createBodyTextureCanvas } from '@/components/CelestialBody/proceduralTextures';
 import { getTextureManager } from '@/components/CelestialBody/textureManager';
@@ -107,8 +110,10 @@ export function Moon({ data, parentRadiusKm }: MoonProps): JSX.Element {
   // 渲染循环内复用的可变要素副本（避免每帧创建新对象）
   const frameElements = useMemo<OrbitalElements>(() => ({ ...visualElements }), [visualElements]);
 
-  // 真实位图纹理（P3-1，月球）：行星视角才懒加载；失败/未就绪时程序化降级
-  const bitmapTexture = useBitmapTexture(textureUrl(data.id, 'surface'), 2, isPlanetView);
+  const [level, observeSurface] = useSurfaceLevel(data.id);
+  const projected = useMemo(() => new THREE.Vector3(), []);
+  const mapUrl = textureUrl(data.id, 'surface');
+  const bitmapTexture = useSurfaceTexture(mapUrl, 2, level);
 
   // P4 近观细节层（需求 4.7，月球）：4K 底图 + LOLA 法线贴图，
   // 相机-卫星距离进入近观阈值时激活（滞回状态机，与行星一致）
@@ -169,7 +174,7 @@ export function Moon({ data, parentRadiusKm }: MoonProps): JSX.Element {
     };
   }, [proceduralTexture]);
 
-  useFrame((_, delta) => {
+  useFrame(({ gl }, delta) => {
     const state = useSimulationStore.getState();
     const { simDays, continuousLevel, speedMultiplier } = state;
 
@@ -295,15 +300,18 @@ export function Moon({ data, parentRadiusKm }: MoonProps): JSX.Element {
 
     // P4 近观细节门控（需求 4.7，月球）：相机-卫星距离滞回状态机；
     // R2-2 叠加目标行星系统一致显式判定（焦点在其他行星系统时不激活）
+    // worldPos was updated for label placement above.
+    const pixels = mapUrl ? visibleDiameter(camera, worldPos, bodyRadius, gl.domElement.height, projected) : 0;
+    if (mapUrl) observeSurface(pixels);
     if (hasDetail && groupRef.current) {
-      groupRef.current.getWorldPosition(worldPos);
       const distToBody = camera.position.distanceTo(worldPos);
       const gate = detailGateUpdateScoped(
         detailActiveRef.current,
         distToBody,
         bodyRadius,
         continuousLevel,
-        planetDetailScopeAllowed(focusId, focusParentId, data.parentId),
+        planetDetailScopeAllowed(focusId, focusParentId, data.parentId) &&
+          needsDetail(pixels, data.id, state.flyToBodyId ?? state.followBodyId, detailActiveRef.current),
       );
       if (gate.active !== detailActiveRef.current) {
         detailActiveRef.current = gate.active;
