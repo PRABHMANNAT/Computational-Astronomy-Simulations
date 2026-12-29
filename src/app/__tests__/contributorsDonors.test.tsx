@@ -6,7 +6,8 @@
  * - WebGL 降级态名单仍可用
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { renderChinesePage } from './helpers/renderChinesePage';
+import { fireEvent, screen } from '@testing-library/react';
 
 import ContributorsPage from '@/app/(zh)/contributors/page';
 import { useSimulationStore } from '@/store';
@@ -57,7 +58,7 @@ describe('ContributorsPage mock 名单（3D 态 stub）', () => {
   });
 
   it('文字名单按金额降序、千分组金额、留言可见、无空名单占位', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     const items = screen
       .getAllByRole('listitem')
       .filter((li) => li.textContent?.includes('#'));
@@ -71,7 +72,7 @@ describe('ContributorsPage mock 名单（3D 态 stub）', () => {
   });
 
   it('点击星打开详情卡：昵称/金额/日期/平台（已下线渠道走 i18n 兜底名）/留言齐全，可关闭', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     fireEvent.click(screen.getByText('stub-select-top-star'));
 
     const card = screen.getByRole('complementary');
@@ -86,7 +87,7 @@ describe('ContributorsPage mock 名单（3D 态 stub）', () => {
   });
 
   it('EN 态详情卡字段标签与平台名切英文', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     fireEvent.click(screen.getByText('stub-select-top-star'));
 
@@ -104,7 +105,7 @@ describe('ContributorsPage mock 名单（WebGL 降级态）', () => {
   });
 
   it('降级提示 + 完整文字名单仍可用（不白屏）', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(screen.getByText(/已切换为文字名单/)).toBeInTheDocument();
     expect(screen.queryByTestId('contributor-canvas-stub')).not.toBeInTheDocument();
     const items = screen

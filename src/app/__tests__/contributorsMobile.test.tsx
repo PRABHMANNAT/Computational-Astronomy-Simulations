@@ -9,7 +9,8 @@
  * 3D 组件以 stub 替换并捕获 props（附录 A：勿在 jsdom 跑真 WebGL）。
  */
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { renderChinesePage } from './helpers/renderChinesePage';
+import { act, fireEvent, screen } from '@testing-library/react';
 
 import ContributorsPage from '@/app/(zh)/contributors/page';
 import { useSimulationStore } from '@/store';
@@ -74,7 +75,7 @@ afterEach(() => {
 
 describe('C3-1 isTouch 交互分流', () => {
   it('桌面态：显示桌面操作提示，isTouch=false 透传 Canvas', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(
       screen.getByText('拖动环视 · 滚轮缩放 · 点击星星查看详情'),
     ).toBeInTheDocument();
@@ -83,7 +84,7 @@ describe('C3-1 isTouch 交互分流', () => {
 
   it('触屏态：显示触屏操作提示（单指环视/双指缩放/点按聚焦），isTouch=true 透传', () => {
     mockViewport.isTouch = true;
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(
       screen.getByText('单指拖动环视 · 双指缩放 · 点按聚焦贡献者'),
     ).toBeInTheDocument();
@@ -95,7 +96,7 @@ describe('C3-1 isTouch 交互分流', () => {
 
   it('触屏态 EN：触屏提示切英文', () => {
     mockViewport.isTouch = true;
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByText(/tap to focus on a contributor/)).toBeInTheDocument();
   });
@@ -104,7 +105,7 @@ describe('C3-1 isTouch 交互分流', () => {
 describe('C3-2 渲染档位透传（deviceTier → quality props）', () => {
   it('high：dpr [1,2] / antialias true / 背景星场 3000 / 全密度边界球', () => {
     useSimulationStore.setState({ deviceTier: 'high' });
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(lastCanvasProps?.quality).toEqual({
       dpr: [1, 2],
       antialias: true,
@@ -115,7 +116,7 @@ describe('C3-2 渲染档位透传（deviceTier → quality props）', () => {
 
   it('medium：dpr [1,1.5] / antialias false / 背景星场 3000 / 全密度边界球', () => {
     useSimulationStore.setState({ deviceTier: 'medium' });
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(lastCanvasProps?.quality).toEqual({
       dpr: [1, 1.5],
       antialias: false,
@@ -126,7 +127,7 @@ describe('C3-2 渲染档位透传（deviceTier → quality props）', () => {
 
   it('low：dpr 1 / antialias false / 背景星场 1500 / 经纬密度减半边界球', () => {
     useSimulationStore.setState({ deviceTier: 'low' });
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(lastCanvasProps?.quality).toEqual({
       dpr: 1,
       antialias: false,
@@ -138,7 +139,7 @@ describe('C3-2 渲染档位透传（deviceTier → quality props）', () => {
 
 describe('C3-3 isCompact 详情卡布局分流', () => {
   it('桌面态：详情卡为画布右上悬浮卡', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     fireEvent.click(screen.getByText('stub-select-star'));
     const card = screen.getByRole('complementary');
     expect(card.className).toContain('right-4');
@@ -148,7 +149,7 @@ describe('C3-3 isCompact 详情卡布局分流', () => {
 
   it('紧凑视口：详情卡为底部卡片（inset-x-0 bottom-0 + 50dvh 限高 + safe-b）', () => {
     mockViewport.isCompact = true;
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     fireEvent.click(screen.getByText('stub-select-star'));
     const card = screen.getByRole('complementary');
     expect(card.className).toContain('fixed');
@@ -160,7 +161,7 @@ describe('C3-3 isCompact 详情卡布局分流', () => {
 
   it('紧凑视口：关闭按钮 ≥44×44pt 可关闭详情卡', () => {
     mockViewport.isCompact = true;
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     fireEvent.click(screen.getByText('stub-select-star'));
     const close = screen.getByRole('button', { name: '关闭详情卡' });
     expect(close.className).toContain('h-11');
@@ -171,7 +172,7 @@ describe('C3-3 isCompact 详情卡布局分流', () => {
 
   it('点画布空白关闭：Canvas onSelectStar(null) 清除详情卡', () => {
     mockViewport.isCompact = true;
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     fireEvent.click(screen.getByText('stub-select-star'));
     expect(screen.getByRole('complementary')).toBeInTheDocument();
     act(() => {
@@ -183,7 +184,7 @@ describe('C3-3 isCompact 详情卡布局分流', () => {
 
 describe('C3 touch-action 原子类（M1-2 口径）', () => {
   it('画布容器 touch-none、UI 容器 touch-manipulation', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     const canvasWrapper = screen.getByTestId('contributor-canvas-stub').parentElement;
     expect(canvasWrapper?.className).toContain('touch-none');
     expect(document.querySelector('.touch-manipulation')).not.toBeNull();

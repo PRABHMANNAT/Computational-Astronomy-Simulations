@@ -31,6 +31,10 @@ function resetEventFlags(): void {
 }
 
 beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
+beforeEach(() => {
   resetEventFlags();
 });
 
@@ -74,13 +78,13 @@ describe('ContactBadge 渲染', () => {
     expect(sponsor).toHaveAttribute('target', '_blank');
   });
 
-  it('展开卡包含支持者解锁入口（M3 统一"支持即解锁"口径，新标签页 /unlock）', () => {
-    render(<ContactBadge />);
+  it('links to voluntary donations without offering a paid unlock', () => {
+    const { container } = render(<ContactBadge />);
     expandBadge();
-    const unlock = screen.getByRole('link', { name: '打开解锁页（新标签页）' });
-    expect(unlock).toHaveTextContent('支持者解锁');
-    expect(unlock).toHaveAttribute('href', UNLOCK_PAGE_PATH);
-    expect(unlock).toHaveAttribute('target', '_blank');
+    const donate = screen.getByRole('link', { name: '打开捐赠页（新标签页）' });
+    expect(donate).toHaveAttribute('href', DONATE_PAGE_PATH);
+    expect(donate).toHaveAttribute('target', '_blank');
+    expect(container.querySelector('a[href="' + UNLOCK_PAGE_PATH + '"]')).toBeNull();
   });
 });
 

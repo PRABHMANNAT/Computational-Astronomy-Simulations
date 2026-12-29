@@ -26,6 +26,10 @@ jest.mock('@/data/donors', () => ({
   })),
 }));
 
+beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
 afterEach(() => {
   useSimulationStore.setState({ locale: 'zh' });
   window.localStorage.clear();

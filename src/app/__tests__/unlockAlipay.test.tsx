@@ -1,5 +1,5 @@
 /**
- * /unlock 支付宝付款 modal 状态机单测（Z 迭代 M2，REQUIREMENTS_ALIPAY_UNLOCK
+ * Legacy UnlockPageClient 支付宝付款 modal 状态机单测（Z 迭代 M2，REQUIREMENTS_ALIPAY_UNLOCK
  * §5.1(1)/D-z5 验收）：
  * - 档位卡片 CTA（桌面表格列 / isCompact 堆叠卡片）打开 modal
  * - 昵称/留言前端长度预检（不发请求）
@@ -13,11 +13,12 @@
  * 判据注入：useViewportKind 经 jest.mock（unlock.test.tsx 同范式）；
  * 验签公钥经 jest.mock 懒 getter 注入测试密钥对。
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderChinesePage } from './helpers/renderChinesePage';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import * as ed from '@noble/ed25519';
 
-import UnlockPage from '@/app/(zh)/unlock/page';
+import UnlockPage from '@/app/(zh)/unlock/UnlockPageClient';
 import { useSimulationStore } from '@/store';
 import { emptyRevocationList } from '@/utils/revocationList';
 import {
@@ -153,7 +154,7 @@ async function enterQrPhase(): Promise<void> {
 
 describe('档位 CTA 与 modal 打开', () => {
   it('桌面表格：三档均有支付宝扫码 CTA，点击打开 modal（档位/价格行）', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(
       screen.getAllByRole('button', { name: /打开支付宝扫码付款窗口/ }),
     ).toHaveLength(3);
@@ -166,7 +167,7 @@ describe('档位 CTA 与 modal 打开', () => {
   });
 
   it('关闭按钮收起 modal', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     openWeekModal();
     fireEvent.click(screen.getByRole('button', { name: '关闭付款窗口' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -174,7 +175,7 @@ describe('档位 CTA 与 modal 打开', () => {
 
   it('isCompact：堆叠卡片 CTA + modal 转全屏抽屉（AGENTS 移动端 8 条）', () => {
     mockViewport.isCompact = true;
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     openWeekModal();
     const dialog = screen.getByRole('dialog', { name: '支付宝扫码支付' });
@@ -185,7 +186,7 @@ describe('档位 CTA 与 modal 打开', () => {
 
 describe('输入校验与 create 错误态', () => {
   it('昵称超长前端预检：直接报错不发 create 请求', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     openWeekModal();
     fireEvent.change(screen.getByLabelText('昵称（可选）'), {
       target: { value: 'x'.repeat(21) },
@@ -196,7 +197,7 @@ describe('输入校验与 create 错误态', () => {
   });
 
   it('留言超长前端预检', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     openWeekModal();
     fireEvent.change(screen.getByLabelText('留言（可选）'), {
       target: { value: 'y'.repeat(51) },
@@ -213,7 +214,7 @@ describe('输入校验与 create 错误态', () => {
     ['some_future_code', /未知错误/],
   ] as const)('服务端拒绝 %s → 可读提示并回落输入态', async (code, message) => {
     createQueue.push({ kind: 'json', body: { ok: false, error: code } });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     openWeekModal();
     fireEvent.click(screen.getByRole('button', { name: '生成付款码' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
@@ -223,7 +224,7 @@ describe('输入校验与 create 错误态', () => {
 
   it('网络失败 → 可重试提示；重试成功进 qr 态', async () => {
     createQueue.push({ kind: 'reject' });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     openWeekModal();
     fireEvent.click(screen.getByRole('button', { name: '生成付款码' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/网络请求失败/);
@@ -235,7 +236,7 @@ describe('输入校验与 create 错误态', () => {
 
   it('create 请求体：tier + trim 后昵称留言（服务端定价，不带金额）', async () => {
     createQueue.push({ kind: 'json', body: okCreateBody() });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     openWeekModal();
     fireEvent.change(screen.getByLabelText('昵称（可选）'), {
       target: { value: ' 星友 ' },
@@ -257,7 +258,7 @@ describe('输入校验与 create 错误态', () => {
 
 describe('qr 态展示', () => {
   it('二维码画布 + 手机直达链接 + 金额与 30 分钟有效期提示 + 等待态', async () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await enterQrPhase();
     expect(
       screen.getByRole('img', { name: '支付宝付款二维码' }),
@@ -285,7 +286,7 @@ describe('轮询状态机（D-z5，fake timers）', () => {
         expiresAt: Math.floor(Date.now() / 1000) + 7 * 86_400,
       };
     };
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await enterQrPhase();
 
     // 第 1 轮（3s）：pending，继续轮询
@@ -315,7 +316,7 @@ describe('轮询状态机（D-z5，fake timers）', () => {
 
   it('≥60s 仍 pending：轮询带 deep=1（服务端 trade.query 兜底）', async () => {
     jest.useFakeTimers();
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await enterQrPhase();
     await act(async () => {
       // 64s：60s 时点计划的下一轮（63s 触发）才带 deep（计划先于触发 3s）
@@ -328,7 +329,7 @@ describe('轮询状态机（D-z5，fake timers）', () => {
 
   it('30 分钟过期：停止轮询 + 过期提示 + 重新生成回输入态', async () => {
     jest.useFakeTimers();
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await enterQrPhase();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(30 * 60_000 + 1_000);
@@ -347,7 +348,7 @@ describe('轮询状态机（D-z5，fake timers）', () => {
   it('订单被关（closed）：按过期口径提示重新生成', async () => {
     jest.useFakeTimers();
     statusResponder = (): unknown => ({ ok: true, status: 'closed' });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await enterQrPhase();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(3_000);
@@ -358,7 +359,7 @@ describe('轮询状态机（D-z5，fake timers）', () => {
   it('status 失败体（order_not_found）：终态错误 + 重新生成', async () => {
     jest.useFakeTimers();
     statusResponder = (): unknown => ({ ok: false, error: 'order_not_found' });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await enterQrPhase();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(3_000);
@@ -378,7 +379,7 @@ describe('轮询状态机（D-z5，fake timers）', () => {
       tier: 'week',
       expiresAt: Math.floor(Date.now() / 1000) + 7 * 86_400,
     });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await enterQrPhase();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(3_000);
@@ -403,7 +404,7 @@ describe('轮询状态机（D-z5，fake timers）', () => {
         expiresAt: Math.floor(Date.now() / 1000) + 31 * 86_400,
       };
     };
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await enterQrPhase();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(3_000);

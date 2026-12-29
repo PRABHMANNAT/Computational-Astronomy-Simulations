@@ -6,7 +6,8 @@
  * - 拉取失败 / 形状异常静默降级为仅静态名单（不白屏无报错 UI）
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderChinesePage } from './helpers/renderChinesePage';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 
 import ContributorsPage from '@/app/(zh)/contributors/page';
 import { useSimulationStore } from '@/store';
@@ -80,7 +81,7 @@ function rosterItems(): HTMLElement[] {
 
 describe('动态名单合并（D-z4）', () => {
   it('拉取成功：静态 + 动态合并按金额降序，匿名条目显示「匿名用户」', async () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     await waitFor(() => {
       expect(rosterItems()).toHaveLength(3);
     });
@@ -92,7 +93,7 @@ describe('动态名单合并（D-z4）', () => {
   });
 
   it('alipay 渠道详情卡：平台名走 i18n（注册表外平台不显示原始 id）', async () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     await waitFor(() => {
       expect(rosterItems()).toHaveLength(3);
     });
@@ -104,7 +105,7 @@ describe('动态名单合并（D-z4）', () => {
   });
 
   it('EN 态：匿名展示名切英文（Anonymous supporter / Alipay）', async () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     await waitFor(() => {
       expect(rosterItems()).toHaveLength(3);
     });
@@ -116,7 +117,7 @@ describe('动态名单合并（D-z4）', () => {
     fetchImpl = async (): Promise<unknown> => {
       throw new Error('offline');
     };
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalled();
     });
@@ -129,7 +130,7 @@ describe('动态名单合并（D-z4）', () => {
     fetchImpl = async (): Promise<unknown> => ({
       json: async () => ({ ok: false }),
     });
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalled();
     });

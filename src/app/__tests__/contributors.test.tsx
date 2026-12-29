@@ -8,7 +8,8 @@
  * 3D 组件经 jest.mock 以 stub 替换（附录 A：勿在 jsdom 跑真 WebGL）。
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { renderChinesePage } from './helpers/renderChinesePage';
+import { fireEvent, screen } from '@testing-library/react';
 
 import ContributorsPage from '@/app/(zh)/contributors/page';
 import { useSimulationStore } from '@/store';
@@ -33,20 +34,20 @@ describe('ContributorsPage（空名单，WebGL 降级态）', () => {
   });
 
   it('渲染标题、副标题与陈述口径说明', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(screen.getByRole('heading', { name: /贡献者宇宙/ })).toBeInTheDocument();
     expect(screen.getByText(/这里陈列了每一位支持者/)).toBeInTheDocument();
     expect(screen.getByText(/对数映射呈现/)).toBeInTheDocument();
   });
 
   it('WebGL 不可用时显示降级提示且不渲染 Canvas（不白屏）', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(screen.getByText(/已切换为文字名单/)).toBeInTheDocument();
     expect(screen.queryByTestId('contributor-canvas-stub')).not.toBeInTheDocument();
   });
 
   it('G9：空名单态不渲染文字名单区，也不出现"虚位以待"式反向表述', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(screen.queryByText(/虚位以待/)).not.toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: /文字名单/ }),
@@ -55,7 +56,7 @@ describe('ContributorsPage（空名单，WebGL 降级态）', () => {
   });
 
   it('返回主站与前往捐赠链接可达', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     const back = screen.getAllByRole('link', { name: /返回星图/ });
     expect(back.length).toBeGreaterThan(0);
     expect(back[0]).toHaveAttribute('href', '/');
@@ -64,7 +65,7 @@ describe('ContributorsPage（空名单，WebGL 降级态）', () => {
   });
 
   it('EN 切换后标题与降级提示切英文（空名单反向表述同样不出现）', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(
       screen.getByRole('heading', { name: /Contributor Universe/ }),
@@ -81,7 +82,7 @@ describe('ContributorsPage（空名单，3D 态 stub）', () => {
   });
 
   it('渲染 Canvas 区并叠加首位贡献者位正向占位与捐赠入口（G9：无反向表述）', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(screen.getByTestId('contributor-canvas-stub')).toBeInTheDocument();
     // G9 正向占位仅 3D 区中央一处；"虚位以待"式反向表述锁定不出现
     expect(screen.getByText(/这里将点亮第一颗星/)).toBeInTheDocument();
@@ -92,7 +93,7 @@ describe('ContributorsPage（空名单，3D 态 stub）', () => {
   });
 
   it('显示桌面操作提示（拖动环视/滚轮缩放/点击）', () => {
-    render(<ContributorsPage />);
+    renderChinesePage(<ContributorsPage />);
     expect(screen.getByText(/拖动环视 · 滚轮缩放 · 点击星星查看详情/)).toBeInTheDocument();
   });
 });

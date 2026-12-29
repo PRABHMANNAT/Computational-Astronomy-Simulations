@@ -3,7 +3,8 @@
  * 动态名单合并（与 /contributors 同源，修复数据源分裂——远程贡献者本页可见）
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { renderChinesePage } from './helpers/renderChinesePage';
+import { screen, waitFor } from '@testing-library/react';
 
 import DonatePage from '@/app/(zh)/donate/page';
 import { useSimulationStore } from '@/store';
@@ -26,7 +27,7 @@ afterEach(() => {
 
 describe('DonatePage 捐赠名单', () => {
   it('按金额降序排列（数据文件顺序无关）', () => {
-    render(<DonatePage />);
+    renderChinesePage(<DonatePage />);
     const items = screen.getAllByRole('listitem').filter((li) => li.textContent?.includes('#'));
     expect(items).toHaveLength(3);
     expect(items[0].textContent).toContain('彗星');
@@ -35,14 +36,14 @@ describe('DonatePage 捐赠名单', () => {
   });
 
   it('金额千分组显示、留言可见、无空名单占位', () => {
-    render(<DonatePage />);
+    renderChinesePage(<DonatePage />);
     expect(screen.getByText('¥1,200')).toBeInTheDocument();
     expect(screen.getByText(/加油/)).toBeInTheDocument();
     expect(screen.queryByText(/虚位以待/)).not.toBeInTheDocument();
   });
 
   it('非空名单同样显示贡献者宇宙入口（C4-1，指向 /contributors）', () => {
-    render(<DonatePage />);
+    renderChinesePage(<DonatePage />);
     const entry = screen.getByRole('link', { name: /进入贡献者宇宙/ });
     expect(entry).toHaveAttribute('href', '/contributors');
   });
@@ -73,7 +74,7 @@ describe('DonatePage 动态名单合并（修复数据源分裂：远程贡献�
     global.fetch = jest.fn(
       async () => ({ json: async () => FEED_BODY }) as unknown as Response,
     ) as unknown as typeof fetch;
-    render(<DonatePage />);
+    renderChinesePage(<DonatePage />);
     // 远程条目上榜后名单稳定——等远程头名(¥2000 支付宝甲)出现即证明合并生效
     await screen.findByText('支付宝甲');
     // 核心断言：远程条目已合并进本页名单（修复前 /donate 只读静态 DONORS，
@@ -91,7 +92,7 @@ describe('DonatePage 动态名单合并（修复数据源分裂：远程贡献�
     global.fetch = jest.fn(async () => {
       throw new Error('offline');
     }) as unknown as typeof fetch;
-    render(<DonatePage />);
+    renderChinesePage(<DonatePage />);
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalled();
     });

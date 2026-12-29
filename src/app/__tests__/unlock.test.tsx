@@ -1,5 +1,5 @@
 /**
- * 解锁页 /unlock 单测（U3，REQUIREMENTS_UNLOCK.md §U3 验收）：
+ * Legacy UnlockPageClient 单测（U3，REQUIREMENTS_UNLOCK.md §U3 验收）：
  * - 骨架渲染（对价口径 intro / 退款口径 / 免费态状态区 / 返回链接）
  * - 档位价格表消费 UNLOCK_TIERS（价格零硬编码断言）+ isCompact 布局分流
  * - 多通道：爱发电/面包多/Ko-fi 同源常量链接、Ko-fi 邮件 CTA（微信赞赏码已下线）
@@ -17,10 +17,11 @@
  * applyUnlockToken/restoreUnlockState 同经该 mock 验签——U2 合流后
  * 页面激活链路全走 store actions）。
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderChinesePage } from './helpers/renderChinesePage';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import * as ed from '@noble/ed25519';
 
-import UnlockPage from '@/app/(zh)/unlock/page';
+import UnlockPage from '@/app/(zh)/unlock/UnlockPageClient';
 import { CONTACT_EMAIL, SPONSOR_AFDIAN_URL } from '@/components/UI/ContactBadge';
 import { SPONSOR_KOFI_URL, SPONSOR_MBD_URL } from '@/data/donationPlatforms';
 import { UNLOCK_TIERS } from '@/data/unlockPricing';
@@ -182,7 +183,7 @@ afterEach(() => {
 
 describe('U3-1 页面骨架与档位表', () => {
   it('渲染标题/副标题/对价口径说明/退款口径/免费态状态区', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.getByRole('heading', { name: /支持者解锁/ })).toBeInTheDocument();
     expect(screen.getByText(/明码标价的限时访问/)).toBeInTheDocument();
     expect(screen.getByText(/未兑换的订单可全额退款；已兑换订单如发生退款，对应解锁凭证将同步失效/)).toBeInTheDocument();
@@ -194,14 +195,14 @@ describe('U3-1 页面骨架与档位表', () => {
   });
 
   it('返回主站链接指向 /', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     const back = screen.getAllByRole('link', { name: /返回星图/ });
     expect(back.length).toBeGreaterThan(0);
     expect(back[0]).toHaveAttribute('href', '/');
   });
 
   it('免费态渲染燃料补给名单小节（与 /donate 统一）：标题 + 空态正向文案 + 贡献者宇宙入口', async () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     // 共享小节（ContributorsRosterSection）：标题与空态正向口径
     expect(screen.getByText('燃料补给名单')).toBeInTheDocument();
     expect(await screen.findByText(/这里将点亮第一颗星/)).toBeInTheDocument();
@@ -210,7 +211,7 @@ describe('U3-1 页面骨架与档位表', () => {
   });
 
   it('桌面档位表消费 UNLOCK_TIERS 单一事实源（表格形态）', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(screen.getByText('周卡')).toBeInTheDocument();
     expect(screen.getByText('月卡')).toBeInTheDocument();
@@ -231,7 +232,7 @@ describe('U3-1 页面骨架与档位表', () => {
 
   it('isCompact 布局分流：堆叠卡片替代表格（价格仍消费 UNLOCK_TIERS）', () => {
     mockViewport.isCompact = true;
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByText(`¥${UNLOCK_TIERS.year.priceCny}`)).toBeInTheDocument();
     expect(screen.getByText('周卡')).toBeInTheDocument();
@@ -240,7 +241,7 @@ describe('U3-1 页面骨架与档位表', () => {
 
 describe('U3-2 多通道兑换', () => {
   it('面包多/爱发电/Ko-fi 链接为同源常量（新标签页）', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     const mbd = screen.getByRole('link', { name: '前往面包多购买' });
     expect(mbd).toHaveAttribute('href', SPONSOR_MBD_URL);
     expect(mbd).toHaveAttribute('target', '_blank');
@@ -253,7 +254,7 @@ describe('U3-2 多通道兑换', () => {
   });
 
   it('Ko-fi 邮件 CTA 指向同源邮箱且预填主题与正文（mailto 模板）', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     const mail = screen.getByRole('link', { name: /发送兑换邮件/ });
     const href = mail.getAttribute('href') ?? '';
     expect(href).toContain(`mailto:${CONTACT_EMAIL}`);
@@ -264,7 +265,7 @@ describe('U3-2 多通道兑换', () => {
   });
 
   it('微信赞赏码渠道已下线：页面不渲染微信小节、二维码与邮件模板展开区', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.queryByText(/微信赞赏码/)).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: '微信赞赏码' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /展开微信支付步骤/ })).not.toBeInTheDocument();
@@ -272,7 +273,7 @@ describe('U3-2 多通道兑换', () => {
   });
 
   it('订单号前端校验：非 14-40 位数字直接报错且不发请求', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     const input = screen.getByLabelText('爱发电订单号');
     fireEvent.change(input, { target: { value: '123' } });
     fireEvent.click(afdianRedeemBtn());
@@ -292,7 +293,7 @@ describe('U3-2 多通道兑换', () => {
       tier: 'year',
       expiresAt: NOW_SEC + 366 * 86_400,
     });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('爱发电订单号'), {
       target: { value: VALID_ORDER_ID },
     });
@@ -322,7 +323,7 @@ describe('U3-2 多通道兑换', () => {
     ['not_configured', /兑换服务尚未开通/],
   ] as const)('错误码 %s → 用户可读提示', async (code, message) => {
     mockFetchJsonOnce({ ok: false, error: code });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('爱发电订单号'), {
       target: { value: VALID_ORDER_ID },
     });
@@ -333,7 +334,7 @@ describe('U3-2 多通道兑换', () => {
 
   it('响应体形状不符/非 JSON → 未知错误提示', async () => {
     mockFetchJsonOnce({ unexpected: true });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('爱发电订单号'), {
       target: { value: VALID_ORDER_ID },
     });
@@ -353,7 +354,7 @@ describe('U3-2 多通道兑换', () => {
       tier: 'year',
       expiresAt: NOW_SEC + 366 * 86_400,
     });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('爱发电订单号'), {
       target: { value: VALID_ORDER_ID },
     });
@@ -365,7 +366,7 @@ describe('U3-2 多通道兑换', () => {
   it('网络失败 → 可重试提示，重试成功', async () => {
     const token = makeToken();
     redeemQueue.push({ kind: 'reject' });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('爱发电订单号'), {
       target: { value: VALID_ORDER_ID },
     });
@@ -386,7 +387,7 @@ describe('U3-2 多通道兑换', () => {
 
 describe('面包多兑换链路（面包多集成：channel:"mbd" 请求体 + 32 位 hex 校验）', () => {
   it('订单号前端校验：非 32 位 hex 直接报错且不发请求', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('面包多订单号'), {
       target: { value: 'not-a-hex-order' },
     });
@@ -406,7 +407,7 @@ describe('面包多兑换链路（面包多集成：channel:"mbd" 请求体 + 32
       tier: 'week',
       expiresAt: NOW_SEC + 7 * 86_400,
     });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('面包多订单号'), {
       target: { value: VALID_MBD_ORDER_ID },
     });
@@ -426,7 +427,7 @@ describe('面包多兑换链路（面包多集成：channel:"mbd" 请求体 + 32
 
   it('错误码 → 用户可读提示（面包多兑换框独立报错，不串扰爱发电框）', async () => {
     mockFetchJsonOnce({ ok: false, error: 'plan_not_eligible' });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('面包多订单号'), {
       target: { value: VALID_MBD_ORDER_ID },
     });
@@ -450,7 +451,7 @@ describe('渠道顺序断言（爱发电推荐置顶，微信赞赏码下线）'
   }
 
   it('通道顺序：①爱发电（推荐）②支付宝 ③面包多（备选）④Ko-fi ⑤token 粘贴区', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expectDomOrder([
       screen.getByRole('heading', { name: /爱发电（推荐 · 订单号自动兑换）/ }),
       screen.getByRole('heading', { name: /支付宝扫码支付（支付后自动发码即时解锁）/ }),
@@ -463,7 +464,7 @@ describe('渠道顺序断言（爱发电推荐置顶，微信赞赏码下线）'
   });
 
   it('支付宝面板为引导口径：档位卡片即 CTA，面板锚点回跳档位表', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.getByText(/点击上方档位卡片即可扫码支付/)).toBeInTheDocument();
     const anchor = screen.getByRole('link', { name: /选择档位扫码支付/ });
     expect(anchor).toHaveAttribute('href', '#unlock-tiers');
@@ -472,14 +473,14 @@ describe('渠道顺序断言（爱发电推荐置顶，微信赞赏码下线）'
   });
 
   it('爱发电为推荐口径：需注册账号事实说明保留 + 订单号兑换框', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.getByText(/需注册爱发电账号/)).toBeInTheDocument();
     expect(screen.getByText(/粘贴订单号即可自动兑换、即时解锁/)).toBeInTheDocument();
     expect(screen.getByLabelText('爱发电订单号')).toBeInTheDocument();
   });
 
   it('面包多为备选口径：扫码即付无需注册说明 + 订单号兑换框', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.getByText(/扫码即付，无需注册账号/)).toBeInTheDocument();
     expect(screen.getByLabelText('面包多订单号')).toBeInTheDocument();
   });
@@ -488,7 +489,7 @@ describe('渠道顺序断言（爱发电推荐置顶，微信赞赏码下线）'
 describe('U3-2 token 粘贴激活（三态分开提示）', () => {
   it('合法 token → 激活 + persist + 输入框清空', async () => {
     const token = makeToken();
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     const input = screen.getByLabelText('解锁 token');
     fireEvent.change(input, { target: { value: `  ${token}  ` } });
     fireEvent.click(screen.getByRole('button', { name: '激活' }));
@@ -500,7 +501,7 @@ describe('U3-2 token 粘贴激活（三态分开提示）', () => {
   });
 
   it('篡改 token（payload 换段）→ 签名错误提示', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('解锁 token'), {
       target: { value: makeForgedToken() },
     });
@@ -510,7 +511,7 @@ describe('U3-2 token 粘贴激活（三态分开提示）', () => {
   });
 
   it('过期 token → 过期提示', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('解锁 token'), {
       target: { value: makeToken({ exp: NOW_SEC - 100, iat: NOW_SEC - 86_400 }) },
     });
@@ -519,7 +520,7 @@ describe('U3-2 token 粘贴激活（三态分开提示）', () => {
   });
 
   it('格式错 token → 格式提示', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('解锁 token'), {
       target: { value: 'garbage-not-a-token' },
     });
@@ -532,7 +533,7 @@ describe('U3-3 URL 注入与已激活态', () => {
   it('`/unlock?token=` 合法 → 自动激活并 persist', async () => {
     const token = makeToken({ tier: 'week', exp: NOW_SEC + 7 * 86_400 });
     window.history.replaceState(null, '', `/unlock?token=${token}`);
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(await screen.findByText('✅ 权益已激活')).toBeInTheDocument();
     expect(screen.getAllByText('周卡')).toHaveLength(2);
     expect(window.localStorage.getItem(UNLOCK_TOKEN_STORAGE_KEY)).toBe(token);
@@ -540,7 +541,7 @@ describe('U3-3 URL 注入与已激活态', () => {
 
   it('`?token=` 非法 → token 区报错，保持免费态', async () => {
     window.history.replaceState(null, '', '/unlock?token=SO1.bad.token');
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(await screen.findByRole('alert')).toHaveTextContent(/token 格式不正确/);
     expect(screen.getByText(/当前为免费体验/)).toBeInTheDocument();
   });
@@ -549,7 +550,7 @@ describe('U3-3 URL 注入与已激活态', () => {
     const exp = NOW_SEC + 31 * 86_400;
     const token = makeToken({ exp });
     window.localStorage.setItem(UNLOCK_TOKEN_STORAGE_KEY, token);
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(await screen.findByText('✅ 权益已激活')).toBeInTheDocument();
     expect(screen.getAllByText('月卡')).toHaveLength(2);
     expect(screen.getByText(formatExpiryDate(exp, 'zh'))).toBeInTheDocument();
@@ -559,7 +560,7 @@ describe('U3-3 URL 注入与已激活态', () => {
 
   it('已激活态强引导「查看我的贡献者星」指向 /contributors + 人工渠道时序说明', async () => {
     window.localStorage.setItem(UNLOCK_TOKEN_STORAGE_KEY, makeToken());
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await screen.findByText('✅ 权益已激活');
     const cta = screen.getByRole('link', { name: /查看我的贡献者星/ });
     expect(cta).toHaveAttribute('href', '/contributors');
@@ -574,7 +575,7 @@ describe('U3-3 URL 注入与已激活态', () => {
       UNLOCK_TOKEN_STORAGE_KEY,
       makeToken({ exp: NOW_SEC - 100, iat: NOW_SEC - 86_400 }),
     );
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(screen.getByText(/当前为免费体验/)).toBeInTheDocument();
     expect(screen.queryByText('✅ 权益已激活')).not.toBeInTheDocument();
   });
@@ -587,7 +588,7 @@ describe('U3-3 URL 注入与已激活态', () => {
       value: { writeText },
       configurable: true,
     });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.click(
       await screen.findByRole('button', { name: /复制解锁 token/ }),
     );
@@ -602,7 +603,7 @@ describe('U3-3 URL 注入与已激活态', () => {
       value: { writeText: jest.fn().mockRejectedValue(new Error('denied')) },
       configurable: true,
     });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.click(
       await screen.findByRole('button', { name: /复制解锁 token/ }),
     );
@@ -613,7 +614,7 @@ describe('U3-3 URL 注入与已激活态', () => {
   it('清除权益：二次确认后清 localStorage 回免费态；取消不清除', async () => {
     const token = makeToken();
     window.localStorage.setItem(UNLOCK_TOKEN_STORAGE_KEY, token);
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     await screen.findByText('✅ 权益已激活');
 
     // 取消路径
@@ -635,7 +636,7 @@ describe('U3-3 URL 注入与已激活态', () => {
 
 describe('i18n zh/EN 切换', () => {
   it('EN 切换后标题/档位/通道/退款文案切英文', () => {
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(
       screen.getByRole('heading', { name: /Supporter Unlock/ }),
@@ -652,7 +653,7 @@ describe('i18n zh/EN 切换', () => {
 
   it('EN 已激活态字段切英文（档位/剩余天数）', async () => {
     window.localStorage.setItem(UNLOCK_TOKEN_STORAGE_KEY, makeToken());
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(await screen.findByText(/Access active/)).toBeInTheDocument();
     expect(screen.getAllByText('Month Pass')).toHaveLength(2);
@@ -673,7 +674,7 @@ describe('A6-3 吊销链路页面状态区（裁决 ⑤⑥ 文案）', () => {
         ],
       }),
     );
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(
       await screen.findByText(/这枚凭证已随退款静静熄灭/),
     ).toBeInTheDocument();
@@ -695,7 +696,7 @@ describe('A6-3 吊销链路页面状态区（裁决 ⑤⑥ 文案）', () => {
         ],
       },
     });
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     // 挂载时缓存为空名单 → 先恢复；拉取返回命中 → 即时吊销
     expect(
       await screen.findByText(/这枚凭证已随退款静静熄灭/),
@@ -709,7 +710,7 @@ describe('A6-3 吊销链路页面状态区（裁决 ⑤⑥ 文案）', () => {
     revocationsResponse = async (): Promise<unknown> => {
       throw new Error('offline');
     };
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(
       await screen.findByText(/未能核验凭证状态，请检查网络连接后重试/),
     ).toBeInTheDocument();
@@ -721,7 +722,7 @@ describe('A6-3 吊销链路页面状态区（裁决 ⑤⑥ 文案）', () => {
   it('无缓存 + 拉取成功 → 挂起恢复补跑（权益补恢复）', async () => {
     window.localStorage.removeItem(REVOCATIONS_STORAGE_KEY);
     window.localStorage.setItem(UNLOCK_TOKEN_STORAGE_KEY, makeToken());
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     expect(await screen.findByText('✅ 权益已激活')).toBeInTheDocument();
   });
 
@@ -730,7 +731,7 @@ describe('A6-3 吊销链路页面状态区（裁决 ⑤⑥ 文案）', () => {
     revocationsResponse = async (): Promise<unknown> => {
       throw new Error('offline');
     };
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     // 等挂载拉取失败落定（无 token：无网络提示渲染，但核验失败态已置位）
     await waitFor(() => {
       expect(
@@ -761,7 +762,7 @@ describe('A6-3 吊销链路页面状态区（裁决 ⑤⑥ 文案）', () => {
         ],
       }),
     );
-    render(<UnlockPage />);
+    renderChinesePage(<UnlockPage />);
     fireEvent.change(screen.getByLabelText('解锁 token'), {
       target: { value: token },
     });
