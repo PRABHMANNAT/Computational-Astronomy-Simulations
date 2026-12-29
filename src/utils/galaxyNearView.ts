@@ -1,3 +1,4 @@
+import { assetUrl } from '@/utils/assetUrl';
 /**
  * L4 星系近观 3D 粒子层（R2-8，IMPROVEMENT_REQUIREMENTS_2 §R2-8，用户反馈点 3 的 L4 部分）
  *
@@ -1356,7 +1357,7 @@ export const GALAXY_MAPS_BASE_URL = '/data/galaxy-maps';
  * null（GalaxyObject 沿用程序化 canvas 现状，覆盖清单登记）。
  */
 export function galaxySpriteImageUrl(id: string): string | null {
-  return isImageDrivenGalaxy(id) ? `${GALAXY_MAPS_BASE_URL}/${id}-sprite.png` : null;
+  return isImageDrivenGalaxy(id) ? assetUrl(`${GALAXY_MAPS_BASE_URL}/${id}-sprite.png`) : null;
 }
 
 /** 权重图产物 URL 组（hook 消费；未覆盖星系返回 null） */
@@ -1365,10 +1366,10 @@ export function galaxyMapUrls(
 ): { meta: string; density: string; color: string; dust: string } | null {
   if (!isImageDrivenGalaxy(id)) return null;
   return {
-    meta: `${GALAXY_MAPS_BASE_URL}/${id}-meta.json`,
-    density: `${GALAXY_MAPS_BASE_URL}/${id}-density.png`,
-    color: `${GALAXY_MAPS_BASE_URL}/${id}-color.png`,
-    dust: `${GALAXY_MAPS_BASE_URL}/${id}-dust.png`,
+    meta: assetUrl(`${GALAXY_MAPS_BASE_URL}/${id}-meta.json`),
+    density: assetUrl(`${GALAXY_MAPS_BASE_URL}/${id}-density.png`),
+    color: assetUrl(`${GALAXY_MAPS_BASE_URL}/${id}-color.png`),
+    dust: assetUrl(`${GALAXY_MAPS_BASE_URL}/${id}-dust.png`),
   };
 }
 
