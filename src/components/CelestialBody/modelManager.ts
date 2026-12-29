@@ -15,8 +15,8 @@
  *   挂载方释放，共享 geometry/texture 由本管理器 release() 统一释放
  */
 
-import * as THREE from 'three';
-import { GLTFLoader, MeshoptDecoder } from 'three-stdlib';
+import type * as THREE from 'three';
+import type { GLTFLoader } from 'three-stdlib';
 
 export type ModelStatus = 'loading' | 'ready' | 'failed';
 
@@ -30,11 +30,25 @@ class SatelliteModelManager {
 
   private listeners = new Map<string, Set<() => void>>();
 
-  private loader: GLTFLoader;
+  private loader: Promise<GLTFLoader> | null = null;
 
-  constructor() {
-    this.loader = new GLTFLoader();
-    this.loader.setMeshoptDecoder(MeshoptDecoder());
+  private getLoader(): Promise<GLTFLoader> {
+    if (!this.loader) {
+      this.loader = import('./satelliteLoader')
+        .then(({ createSatelliteLoader }) => createSatelliteLoader())
+        .catch((error) => {
+          this.loader = null;
+          throw error;
+        });
+    }
+    return this.loader;
+  }
+
+  // Warm the decoder during the flight. Model downloads still require a request.
+  preload(): void {
+    void this.getLoader().catch(() => {
+      // The first visible model can retry if the speculative import failed.
+    });
   }
 
   /** 当前状态（不存在时返回 null） */
@@ -54,27 +68,27 @@ class SatelliteModelManager {
     if (existing) return existing.status;
     const record: ModelRecord = { status: 'loading', scene: null };
     this.records.set(url, record);
-    this.loader.load(
-      url,
-      (gltf) => {
-        // 加载完成前被释放：直接丢弃并 dispose
-        if (this.records.get(url) !== record) {
-          disposeObject(gltf.scene);
-          return;
-        }
-        record.status = 'ready';
-        record.scene = gltf.scene;
-        this.notify(url);
-      },
-      undefined,
-      () => {
-        // 静默降级（P7 §3.1：模型加载失败回落程序化几何组合）
-        if (this.records.get(url) !== record) return;
-        record.status = 'failed';
-        this.notify(url);
-      },
-    );
+    void this.load(url, record);
     return record.status;
+  }
+
+  private async load(url: string, record: ModelRecord): Promise<void> {
+    try {
+      const loader = await this.getLoader();
+      if (this.records.get(url) !== record) return;
+      const { scene } = await loader.loadAsync(url);
+      // A rapid revisit may already have created a new record for this URL.
+      if (this.records.get(url) !== record) {
+        disposeObject(scene);
+        return;
+      }
+      record.scene = scene;
+      record.status = 'ready';
+    } catch {
+      if (this.records.get(url) !== record) return;
+      record.status = 'failed';
+    }
+    this.notify(url);
   }
 
   /** 订阅状态变化（返回取消订阅函数） */

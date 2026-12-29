@@ -53,6 +53,7 @@ import {
   axialTiltNormal,
 } from '@/utils/planetShading';
 import { Moon } from '@/components/CelestialBody/Moon';
+import { getSatelliteModelManager } from './modelManager';
 import { getTextureManager } from '@/components/CelestialBody/textureManager';
 import {
   createBodyTextureCanvas,
@@ -322,6 +323,9 @@ export function Planet({ data }: PlanetProps): JSX.Element {
   const isFocused = useSimulationStore(
     (s) => s.followBodyId === data.id || s.selectedBodyId === data.id,
   );
+  useEffect(() => {
+    if (isFocused && data.id === 'earth') getSatelliteModelManager().preload();
+  }, [data.id, isFocused]);
   const [highRes, setHighRes] = useState(false);
   // P4 近观细节门控（需求 4.7）：相机-天体距离进入近观阈值时激活
   // 4K/法线细节层（滞回状态机纯逻辑 utils/planetDetail.detailGateUpdate）
