@@ -1,5 +1,7 @@
 'use client';
 
+import { useInfoSheet } from '@/hooks/useInfoSheet';
+import { assetUrl } from '@/utils/assetUrl';
 import type { JSX } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { localizeCatalogText } from '@/i18n';
@@ -82,9 +84,11 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
     if (detailsRef.current) detailsRef.current.scrollTop = 0;
   }, [targetId]);
   const selected = getBodyInfoById(targetId, locale) ?? getBodyInfoById('earth', locale);
-  if (!selected) return null;
   const showDetails = selectedBodyId !== null &&
     !(isCompact && (selectedSolarFeature || (sunCutawayMode && sunCutawayLayer !== null)));
+
+  const panelRef = useInfoSheet(isCompact && showDetails);
+  if (!selected) return null;
 
   const handleTouchStart = (e: React.TouchEvent): void => {
     touchStartYRef.current = e.touches[0]?.clientY ?? null;
@@ -100,6 +104,7 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
 
   return (
     <div
+      ref={panelRef}
       className={
         isCompact
           ? 'fixed inset-x-0 bottom-[calc(3rem+env(safe-area-inset-bottom))] z-10 flex max-h-[52dvh] select-text flex-col gap-2 text-sm'
@@ -224,7 +229,7 @@ export function BodyInfoPanel({ cycleLine }: BodyInfoPanelProps): JSX.Element | 
             </dl>
             {PROFILE_IMAGES[selected.id] && (
               <figure className="profile-image-wrap">
-                <img src={PROFILE_IMAGES[selected.id]} alt={`${selected.name} surface or survey map`} />
+                <img crossOrigin="anonymous" src={assetUrl(PROFILE_IMAGES[selected.id])} alt={`${selected.name} surface or survey map`} />
                 <figcaption>Map from the project’s image assets</figcaption>
               </figure>
             )}
