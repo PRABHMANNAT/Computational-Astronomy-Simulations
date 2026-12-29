@@ -6,6 +6,16 @@ Keep the source maps and their credits in the repository. After replacing a 2K m
 
 The 256 × 128 overview maps come from the same 2K sources as the close-ups. A globe that covers at least 48 physical pixels for 250 ms can request its full base map. Flying to a destination bypasses the wait. Device capability, distance and visibility determine when the 4K layers load. The high-resolution sources and catalog radii stay unchanged.
 
+## Lossless JPEG compression
+
+Run `node scripts/optimize-textures.mjs` locally with libjpeg-turbo's `jpegtran` on the PATH. The script compares optimized and progressive encodings of the original JPEG coefficients and checks decoded RGBA equality with Sharp. Use `--write` to keep only smaller files that pass. It preserves metadata and leaves the overview WebPs untouched. Deployments use the committed files and need no JPEG tooling.
+
+For a clean local comparison after changing maps, set aside the previously generated, ignored `public/immutable` directory before building. A fresh checkout generates only the current revisions. Count each downloaded file once when measuring transfer. The export contains both the original public paths and the hashed versions.
+
+## Viewer loading checks
+
+Open the overview in a fresh browser profile. No glTF loader or Meshopt decoder chunk should be requested until Earth is focused or a satellite model is needed. Fly to Earth, check the ISS, Hubble and geostationary models, then switch bodies before loading finishes and return. The loader should be shared and the models should still appear. The viewer keeps its lock notice accessibility label. Payment and redemption messages live in their own dictionaries imported by the legacy components.
+
 ## Building and verifying
 
 1. Run `node --test scripts/check-static-assets.mjs` to verify cache invalidation.
