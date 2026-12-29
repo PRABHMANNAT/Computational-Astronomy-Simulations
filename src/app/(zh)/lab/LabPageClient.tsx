@@ -1,5 +1,6 @@
 'use client';
 
+import { assetUrl } from '@/utils/assetUrl';
 /**
  * 天文实验室首页 `/lab`（M2-2，静态导出为 lab.html）
  *
@@ -46,7 +47,7 @@ export default function LabPage(): JSX.Element {
               className="lab-card"
             >
               <div className="lab-card-media">
-                <img src={`/images/gallery/lab/${entry.labId}.webp`} alt="" loading="lazy" />
+                <img src={assetUrl(`/images/gallery/lab/${entry.labId}.webp`)} alt="" loading="lazy" />
                 <span>ILLUSTRATION</span>
               </div>
               <span className="lab-card-kicker">EXPLORE</span>

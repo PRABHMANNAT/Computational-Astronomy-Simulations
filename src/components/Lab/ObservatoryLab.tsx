@@ -1,5 +1,6 @@
 'use client';
 
+import { assetUrl } from '@/utils/assetUrl';
 import type { JSX } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -70,7 +71,7 @@ function ObservatoryGallery({ unknownBodyId }: { unknownBodyId: string | null })
                 className="lab-card flex flex-col"
               >
                 <div className="lab-card-media">
-                  <img src={image?.file ?? `/images/gallery/target/${id}.webp`} alt="" loading="lazy" />
+                  <img src={assetUrl(image?.file ?? `/images/gallery/target/${id}.webp`)} alt="" loading="lazy" />
                   <span>{id === 'm87' ? 'HOST GALAXY' : image?.label ?? 'ILLUSTRATION'}</span>
                 </div>
                 <h3 className="text-base font-semibold text-white">
