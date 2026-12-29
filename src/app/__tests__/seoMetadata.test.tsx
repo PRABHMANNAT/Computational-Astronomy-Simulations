@@ -81,10 +81,10 @@ describe("[body] generateMetadata（G6/G7）", () => {
     const meta = await generateBodyMetadata({
       params: Promise.resolve({ body: "m31" }),
     });
-    expect(String(meta.title)).toContain("仙女座星系");
-    expect(String(meta.title)).toContain("星海奥德赛");
+    expect(String(meta.title)).toContain("Andromeda Galaxy");
+    expect(String(meta.title)).toContain("Cosmic Atlas");
     expect(String(meta.title)).not.toBe(
-      "星海奥德赛 Stellar Odyssey — 从行星表面到宇宙尽头的 3D 遨游",
+      "Cosmic Atlas — Explore the universe in 3D",
     );
   });
 });
@@ -186,9 +186,9 @@ describe("拆壳页 metadata 差异化（G7）", () => {
     ].map(String);
     expect(new Set(titles).size).toBe(titles.length);
     for (const title of titles) {
-      expect(title).toContain("星海奥德赛");
+      expect(title).toContain("Cosmic Atlas");
       expect(title).not.toBe(
-        "星海奥德赛 Stellar Odyssey — 从行星表面到宇宙尽头的 3D 遨游",
+        "Cosmic Atlas — Explore the universe in 3D",
       );
     }
   });

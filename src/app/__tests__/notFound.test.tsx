@@ -3,7 +3,7 @@
  *
  * 覆盖：页面渲染（星野/文案/按钮/倒计时初值）、倒计时逐秒推进、
  * 归零自动跳转（location.replace 语义经 utils/notFound.redirectHome）、
- * 「立即返回星图」按钮点击立即跳转、卸载清理定时器。
+ * 「Return to the star map now」按钮点击立即跳转、卸载清理定时器。
  */
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -34,13 +34,13 @@ describe('NotFound 渲染', () => {
   it('渲染 404 标识、科幻文案与返回按钮', () => {
     render(<NotFound />);
     expect(screen.getByText('404')).toBeInTheDocument();
-    expect(screen.getByText('你已漂流到已知宇宙之外')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '立即返回星图' })).toBeInTheDocument();
+    expect(screen.getByText('You have drifted beyond the known universe')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Return to the star map now' })).toBeInTheDocument();
   });
 
   it('倒计时初值为 10 秒', () => {
     render(<NotFound />);
-    expect(screen.getByRole('status')).toHaveTextContent('10 秒后自动返回星图');
+    expect(screen.getByRole('status')).toHaveTextContent('Returning to the star map in 10s');
   });
 
   it('渲染深空星野背景（装饰性 SVG 星场，aria-hidden）', () => {
@@ -58,11 +58,11 @@ describe('NotFound 倒计时', () => {
     act(() => {
       jest.advanceTimersByTime(1000);
     });
-    expect(screen.getByRole('status')).toHaveTextContent('9 秒后自动返回星图');
+    expect(screen.getByRole('status')).toHaveTextContent('Returning to the star map in 9s');
     act(() => {
       jest.advanceTimersByTime(3000);
     });
-    expect(screen.getByRole('status')).toHaveTextContent('6 秒后自动返回星图');
+    expect(screen.getByRole('status')).toHaveTextContent('Returning to the star map in 6s');
   });
 
   it('归零后保持 0 不再递减为负', () => {
@@ -70,7 +70,7 @@ describe('NotFound 倒计时', () => {
     act(() => {
       jest.advanceTimersByTime(15_000);
     });
-    expect(screen.getByRole('status')).toHaveTextContent('0 秒后自动返回星图');
+    expect(screen.getByRole('status')).toHaveTextContent('Returning to the star map in 0s');
   });
 });
 
@@ -91,9 +91,9 @@ describe('NotFound 跳转', () => {
     expect(redirectHomeMock).toHaveBeenCalledTimes(1);
   });
 
-  it('点击「立即返回星图」按钮立即跳转', () => {
+  it('点击「Return to the star map now」按钮立即跳转', () => {
     render(<NotFound />);
-    fireEvent.click(screen.getByRole('button', { name: '立即返回星图' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Return to the star map now' }));
     expect(redirectHomeMock).toHaveBeenCalledTimes(1);
   });
 

@@ -130,7 +130,7 @@ describe("buildRootMetadata（H1 两根布局）", () => {
   it("zh 根 metadata 与拆壳前 layout 逐字一致（回归锚点）", () => {
     const meta = buildRootMetadata("zh");
     expect(meta.title).toBe(
-      "星海奥德赛 Stellar Odyssey — 从行星表面到宇宙尽头的 3D 遨游",
+      "Cosmic Atlas — Explore the universe in 3D",
     );
     expect(String(meta.metadataBase)).toBe(`${SITE_ORIGIN}/`);
     expect(meta.openGraph).toMatchObject({
@@ -145,7 +145,7 @@ describe("buildRootMetadata（H1 两根布局）", () => {
 
   it("en 根 metadata：英文标题/描述、OG en_US 指向 /en、en OG 图", () => {
     const meta = buildRootMetadata("en");
-    expect(String(meta.title)).toMatch(/^Stellar Odyssey — /);
+    expect(String(meta.title)).toMatch(/^Cosmic Atlas — /);
     expect(String(meta.title)).not.toMatch(/[\u4e00-\u9fff]/);
     expect(String(meta.description)).not.toMatch(/[\u4e00-\u9fff]/);
     expect(meta.openGraph).toMatchObject({

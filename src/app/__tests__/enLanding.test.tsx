@@ -79,14 +79,14 @@ function noscriptStyles(tree: unknown): string {
 describe("双根布局（H1）", () => {
   it("(zh) layout metadata 为 zh 全站定义（与拆壳前 layout 同值）", () => {
     expect(String(zhRootMetadata.title)).toBe(
-      "星海奥德赛 Stellar Odyssey — 从行星表面到宇宙尽头的 3D 遨游",
+      "Cosmic Atlas — Explore the universe in 3D",
     );
     expect(zhRootMetadata.openGraph).toMatchObject({ locale: "zh_CN", url: SITE_ORIGIN });
   });
 
   it("(en) layout metadata 为英文全站定义（en_US + en OG 图）", () => {
     EnRootLayout({ children: null });
-    expect(String(enRootMetadata.title)).toMatch(/^Stellar Odyssey/);
+    expect(String(enRootMetadata.title)).toMatch(/^Cosmic Atlas/);
     expect(String(enRootMetadata.title)).not.toMatch(/[\u4e00-\u9fff]/);
     expect(enRootMetadata.openGraph).toMatchObject({
       locale: "en_US",
@@ -199,7 +199,7 @@ describe("首页落地正文（utils/homeLanding + HomeLandingArticle）", () =>
 
   it("组件渲染（en）：h1、noscript 隐场景层样式、站外链接 rel=noopener、中文版回链", () => {
     const { container } = render(<HomeLandingArticle locale="en" />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Stellar Odyssey");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Cosmic Atlas");
     // jsdom 客户端渲染不展开 <noscript> 子节点：改查元素树中的内联样式
     expect(noscriptStyles(HomeLandingArticle({ locale: "en" }))).toContain(
       ".home-scene-layer{display:none}",
