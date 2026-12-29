@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { configureBitmap } from './textureSampling';
 import type { LoadItem, LoadProgress } from '@/utils/loadProgress';
 import {
   computeLoadProgress,
@@ -48,6 +49,9 @@ type Listener = () => void;
 
 class TextureManager {
   private items: LoadItem[] = [];
+
+  // An evicted URL can be requested again before its old callback returns.
+  private pending = new Map<string, symbol>();
 
   private textures = new Map<string, THREE.Texture>();
 
@@ -142,6 +146,7 @@ class TextureManager {
       texture.dispose();
     }
     this.textures.clear();
+    this.pending.clear();
     this.items = [];
     this.detailOrder = [];
     this.detailUrls.clear();
@@ -150,6 +155,7 @@ class TextureManager {
 
   private releaseUrls(urls: readonly string[]): void {
     for (const url of urls) {
+      this.pending.delete(url);
       const texture = this.textures.get(url);
       if (texture) {
         texture.dispose();
@@ -170,20 +176,19 @@ class TextureManager {
     if (startIds.length === 0) return;
     for (const url of startIds) {
       this.items = markLoadStatus(this.items, url, 'loading');
+      const request = Symbol();
+      this.pending.set(url, request);
       this.loader.load(
         url,
         (texture) => {
           // 加载期间被释放（LRU 淘汰）：丢弃结果，避免孤儿 GPU 资源
-          if (!this.items.some((item) => item.id === url)) {
+          if (this.pending.get(url) !== request) {
             texture.dispose();
             this.pump();
             return;
           }
-          // 法线贴图为线性数据（非 sRGB），色彩贴图按 sRGB 处理
-          texture.colorSpace = url.includes('_normal')
-            ? THREE.NoColorSpace
-            : THREE.SRGBColorSpace;
-          texture.anisotropy = this.anisotropy;
+          this.pending.delete(url);
+          configureBitmap(texture, url, this.anisotropy);
           this.textures.set(url, texture);
           this.items = markLoadStatus(this.items, url, 'loaded');
           this.notify();
@@ -192,6 +197,8 @@ class TextureManager {
         undefined,
         () => {
           // 静默降级：标记失败，调用方继续使用程序化纹理
+          if (this.pending.get(url) !== request) return;
+          this.pending.delete(url);
           this.items = markLoadStatus(this.items, url, 'failed');
           this.notify();
           this.pump();
