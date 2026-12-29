@@ -15,7 +15,7 @@ import {
 } from "@/utils/unlockRedeem";
 import { UNLOCK_PAGE_PATH } from "@/utils/unlockPage";
 import { UNLOCK_PUBLIC_KEY_HEX } from "@/data/unlockPublicKey";
-import { t } from "@/i18n";
+import { unlockText } from "@/i18n/unlock";
 
 describe("UNLOCK_PAGE_PATH（U3-1 路径常量）", () => {
   it("为 /unlock", () => {
@@ -128,8 +128,8 @@ describe("redeemErrorMessageKey（§0.5 全部错误码 → i18n 键）", () => 
       "unknown",
     ].map((code) => redeemErrorMessageKey(code));
     for (const key of keys) {
-      expect(t("zh", key)).not.toBe(key);
-      expect(t("en", key)).not.toBe(key);
+      expect(unlockText("zh", key)).not.toBe(key);
+      expect(unlockText("en", key)).not.toBe(key);
     }
   });
 });

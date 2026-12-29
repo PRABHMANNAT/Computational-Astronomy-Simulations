@@ -31,8 +31,9 @@
 import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import type { MessageKey } from '@/i18n';
-import { useLocaleInit, useT, useTf } from '@/hooks/useI18n';
+import type { UnlockMessageKey } from '@/i18n/unlock';
+import { useUnlockText } from '@/hooks/useUnlockText';
+import { useLocaleInit } from '@/hooks/useI18n';
 import { refreshRevocationList } from '@/hooks/useUnlockInit';
 import { useViewportKind } from '@/hooks/useViewportKind';
 import { useSimulationStore } from '@/store';
@@ -62,7 +63,7 @@ import { buildRedeemMailtoHref } from '@/utils/redeemMail';
 const TIER_ORDER: readonly UnlockTier[] = ['week', 'month', 'year'];
 
 /** 档位 → 名称 i18n 键 */
-const TIER_NAME_KEYS: Readonly<Record<UnlockTier, MessageKey>> = {
+const TIER_NAME_KEYS: Readonly<Record<UnlockTier, UnlockMessageKey>> = {
   week: 'unlock.tierWeek',
   month: 'unlock.tierMonth',
   year: 'unlock.tierYear',
@@ -84,8 +85,7 @@ function nowSec(): number {
 export default function UnlockPage(): JSX.Element {
   // i18n：独立页面按 ?lang= > localStorage > zh 初始化（donate 页同款）
   useLocaleInit();
-  const tr = useT();
-  const trf = useTf();
+  const tr = useUnlockText();
   const locale = useSimulationStore((s) => s.locale);
   const setLocale = useSimulationStore((s) => s.setLocale);
   const { isCompact } = useViewportKind();
@@ -100,19 +100,19 @@ export default function UnlockPage(): JSX.Element {
 
   // 爱发电兑换表单
   const [orderInput, setOrderInput] = useState('');
-  const [orderError, setOrderError] = useState<MessageKey | null>(null);
+  const [orderError, setOrderError] = useState<UnlockMessageKey | null>(null);
   const [orderPending, setOrderPending] = useState(false);
   const [orderDone, setOrderDone] = useState(false);
 
   // 面包多兑换表单（面包多集成：与爱发电同构的独立状态组）
   const [mbdInput, setMbdInput] = useState('');
-  const [mbdError, setMbdError] = useState<MessageKey | null>(null);
+  const [mbdError, setMbdError] = useState<UnlockMessageKey | null>(null);
   const [mbdPending, setMbdPending] = useState(false);
   const [mbdDone, setMbdDone] = useState(false);
 
   // token 粘贴表单
   const [tokenInput, setTokenInput] = useState('');
-  const [tokenError, setTokenError] = useState<MessageKey | null>(null);
+  const [tokenError, setTokenError] = useState<UnlockMessageKey | null>(null);
   const [tokenDone, setTokenDone] = useState(false);
 
   // 复制/清除交互态
@@ -175,7 +175,7 @@ export default function UnlockPage(): JSX.Element {
   async function redeemOrder(
     channel: 'afdian' | 'mbd',
     trimmed: string,
-    setError: (key: MessageKey | null) => void,
+    setError: (key: UnlockMessageKey | null) => void,
     setPending: (pending: boolean) => void,
     setDone: (done: boolean) => void,
   ): Promise<void> {
@@ -282,7 +282,7 @@ export default function UnlockPage(): JSX.Element {
 
   // Ko-fi 人工渠道兑换邮件（主题 + 正文预填 mailto，utils/redeemMail 拼装）
   const mailSubject = tr('unlock.emailSubject');
-  const mailBody = trf('unlock.mailTplBody', { email: CONTACT_EMAIL });
+  const mailBody = tr('unlock.mailTplBody', { email: CONTACT_EMAIL });
   const mailtoHref = buildRedeemMailtoHref(CONTACT_EMAIL, mailSubject, mailBody);
 
   // 触控命中区（≥44×44pt）：移动端按钮统一 max-md 放大（donate 页口径）
@@ -401,7 +401,7 @@ export default function UnlockPage(): JSX.Element {
                     {tr('unlock.statusRemainingLabel')}
                   </dt>
                   <dd className="mt-1 text-sm text-gray-200">
-                    {trf('unlock.statusRemainingDays', {
+                    {tr('unlock.statusRemainingDays', {
                       days: tokenRemainingDays(entitlement.expSec, nowSec()),
                     })}
                   </dd>
@@ -506,20 +506,20 @@ export default function UnlockPage(): JSX.Element {
                     </span>
                     <span className="text-right text-xs text-gray-400">
                       <span className="block text-sm font-medium text-amber-200/90">
-                        {trf('unlock.tierPriceCny', {
+                        {tr('unlock.tierPriceCny', {
                           price: UNLOCK_TIERS[tier].priceCny,
                         })}
                       </span>
-                      {trf('unlock.tierPriceUsd', {
+                      {tr('unlock.tierPriceUsd', {
                         price: UNLOCK_TIERS[tier].priceUsd,
                       })}{' '}
-                      · {trf('unlock.tierDays', { days: UNLOCK_TIERS[tier].days })}
+                      · {tr('unlock.tierDays', { days: UNLOCK_TIERS[tier].days })}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleTierCta(tier)}
-                    aria-label={trf('unlock.alipay.tierCtaAria', {
+                    aria-label={tr('unlock.alipay.tierCtaAria', {
                       tier: tr(TIER_NAME_KEYS[tier]),
                     })}
                     className="mt-2 min-h-11 w-full rounded bg-space-accent/90 px-4 py-2 text-xs text-black transition-colors hover:bg-space-accent"
@@ -556,23 +556,23 @@ export default function UnlockPage(): JSX.Element {
                       {tr(TIER_NAME_KEYS[tier])}
                     </td>
                     <td className="px-4 py-2.5 text-right text-sm font-medium text-amber-200/90">
-                      {trf('unlock.tierPriceCny', {
+                      {tr('unlock.tierPriceCny', {
                         price: UNLOCK_TIERS[tier].priceCny,
                       })}
                     </td>
                     <td className="px-4 py-2.5 text-right text-gray-400">
-                      {trf('unlock.tierPriceUsd', {
+                      {tr('unlock.tierPriceUsd', {
                         price: UNLOCK_TIERS[tier].priceUsd,
                       })}
                     </td>
                     <td className="px-4 py-2.5 text-right text-gray-400">
-                      {trf('unlock.tierDays', { days: UNLOCK_TIERS[tier].days })}
+                      {tr('unlock.tierDays', { days: UNLOCK_TIERS[tier].days })}
                     </td>
                     <td className="px-4 py-2.5 text-right">
                       <button
                         type="button"
                         onClick={() => handleTierCta(tier)}
-                        aria-label={trf('unlock.alipay.tierCtaAria', {
+                        aria-label={tr('unlock.alipay.tierCtaAria', {
                           tier: tr(TIER_NAME_KEYS[tier]),
                         })}
                         className="rounded bg-space-accent/90 px-3 py-1.5 text-xs text-black transition-colors hover:bg-space-accent"
@@ -730,7 +730,7 @@ export default function UnlockPage(): JSX.Element {
             <div className="rounded-lg border border-white/10 bg-space-panel p-4 backdrop-blur">
               <h3 className="text-sm text-gray-200">☕ {tr('unlock.kofiTitle')}</h3>
               <p className="mt-2 text-xs leading-5 text-gray-400">
-                {trf('unlock.kofiGuide', { email: CONTACT_EMAIL })}
+                {tr('unlock.kofiGuide', { email: CONTACT_EMAIL })}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <a

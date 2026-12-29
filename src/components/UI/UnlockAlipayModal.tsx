@@ -24,8 +24,8 @@
 import type { JSX } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { MessageKey } from '@/i18n';
-import { useT, useTf } from '@/hooks/useI18n';
+import type { UnlockMessageKey } from '@/i18n/unlock';
+import { useUnlockText } from '@/hooks/useUnlockText';
 import { useSimulationStore } from '@/store';
 import { CONTRIBUTORS_PAGE_PATH } from '@/utils/contributorUniverse';
 import type { UnlockTier } from '@/data/unlockPricing';
@@ -47,7 +47,7 @@ import { trackFunnelEvent } from '@/utils/funnel';
 import { renderQrToCanvas } from '@/utils/qrEncoder';
 
 /** 档位 → 名称 i18n 键（unlock 页同表——各自持有不跨文件 import 组件常量） */
-const TIER_NAME_KEYS: Readonly<Record<UnlockTier, MessageKey>> = {
+const TIER_NAME_KEYS: Readonly<Record<UnlockTier, UnlockMessageKey>> = {
   week: 'unlock.tierWeek',
   month: 'unlock.tierMonth',
   year: 'unlock.tierYear',
@@ -76,11 +76,10 @@ export function UnlockAlipayModal({
   isCompact,
   onClose,
 }: UnlockAlipayModalProps): JSX.Element {
-  const tr = useT();
-  const trf = useTf();
+  const tr = useUnlockText();
 
   const [phase, setPhase] = useState<ModalPhase>('input');
-  const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
+  const [errorKey, setErrorKey] = useState<UnlockMessageKey | null>(null);
   const [nickname, setNickname] = useState('');
   const [message, setMessage] = useState('');
   const [order, setOrder] = useState<AlipayCreateSuccess | null>(null);
@@ -253,7 +252,7 @@ export function UnlockAlipayModal({
               💙 {tr('unlock.alipay.modalTitle')}
             </h3>
             <p className="mt-1 text-xs text-amber-200/90">
-              {trf('unlock.alipay.tierLine', {
+              {tr('unlock.alipay.tierLine', {
                 tier: tierName,
                 price: UNLOCK_TIERS[tier].priceCny,
                 days: UNLOCK_TIERS[tier].days,
@@ -333,7 +332,7 @@ export function UnlockAlipayModal({
               className="mx-auto mt-3 rounded bg-white p-1"
             />
             <p className="mt-3 text-sm font-medium text-amber-200/90">
-              {trf('unlock.alipay.amountLine', { amount: order.amount })}
+              {tr('unlock.alipay.amountLine', { amount: order.amount })}
             </p>
             <p className="mt-1 text-[10px] leading-4 text-gray-500 max-md:text-xs">
               {tr('unlock.alipay.expireHint')}

@@ -10,7 +10,7 @@
  * `http://127.0.0.1:8787`）。静态导出下 NEXT_PUBLIC_* 于构建期内联，
  * 正式产物勿设该变量。
  */
-import type { MessageKey } from "@/i18n";
+import type { UnlockMessageKey } from "@/i18n/unlock";
 import type { UnlockTier } from "@/data/unlockPricing";
 import type { Locale } from "@/types";
 
@@ -44,7 +44,7 @@ export function isValidMbdOrderId(orderId: string): boolean {
 }
 
 /** §0.5 契约错误码（v1.1 含 U6 plan_not_eligible）→ i18n 键（未知码回退通用错误） */
-export function redeemErrorMessageKey(code: string): MessageKey {
+export function redeemErrorMessageKey(code: string): UnlockMessageKey {
   switch (code) {
     case "invalid_order":
       return "unlock.errInvalidOrder";
@@ -72,7 +72,7 @@ export function redeemErrorMessageKey(code: string): MessageKey {
  */
 export function tokenErrorMessageKey(
   reason: "format" | "signature" | "expired" | "revoked" | "unverified",
-): MessageKey {
+): UnlockMessageKey {
   switch (reason) {
     case "format":
       return "unlock.tokenErrFormat";

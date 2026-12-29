@@ -7,7 +7,7 @@
  *
  * API 基址与 unlockRedeem 同机制（NEXT_PUBLIC_UNLOCK_API_BASE 覆写）。
  */
-import type { MessageKey } from "@/i18n";
+import type { UnlockMessageKey } from "@/i18n/unlock";
 import type { UnlockTier } from "@/data/unlockPricing";
 import { REDEEM_API_DEFAULT_BASE } from "@/utils/unlockRedeem";
 
@@ -115,7 +115,7 @@ export function parseAlipayStatusResponse(
 }
 
 /** M2 错误机器码 → i18n 键（未知码回退通用错误） */
-export function alipayErrorMessageKey(code: string): MessageKey {
+export function alipayErrorMessageKey(code: string): UnlockMessageKey {
   switch (code) {
     case "nickname_too_long":
       return "unlock.alipay.errNicknameTooLong";

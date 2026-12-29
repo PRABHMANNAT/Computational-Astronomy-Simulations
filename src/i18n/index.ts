@@ -40,7 +40,7 @@ export const LOCALE_STORAGE_KEY = 'stellar-odyssey:locale';
 export const DEFAULT_LOCALE: Locale = 'zh';
 
 /** 嵌套字典点分路径联合类型（编译期由字典结构推导） */
-type DotKeys<T> = {
+export type DotKeys<T> = {
   [K in keyof T & string]: T[K] extends string ? K : `${K}.${DotKeys<T[K]>}`;
 }[keyof T & string];
 
@@ -94,7 +94,14 @@ export function tf(
   key: MessageKey,
   params: Readonly<Record<string, string | number>>,
 ): string {
-  return t(locale, key).replace(/\{(\w+)\}/g, (match, name: string) =>
+  return interpolate(t(locale, key), params);
+}
+
+export function interpolate(
+  message: string,
+  params: Readonly<Record<string, string | number>>,
+): string {
+  return message.replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match,
   );
 }
