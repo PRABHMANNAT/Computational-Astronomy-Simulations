@@ -15,7 +15,7 @@
 
 @font-face {
   font-family: 'Manrope';
-  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  src: url('../../public/fonts/manrope-latin.woff2') format('woff2');
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -157,7 +157,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   height: 30px;
   border-radius: 8px;
   background-color: #131d1c;
-  background-image: url('/icons/cosmic-controls.png');
+  background-image: url('./cosmic-controls.webp');
   background-size: 600% 200%;
   background-repeat: no-repeat;
 }
