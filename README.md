@@ -137,9 +137,20 @@ npm test            # Jest and React Testing Library
 npm run build       # Production static export
 ```
 
-The codebase includes upstream tests and documentation, some of which describe the original language and supporter flows. This interface is English-first and presents the available experiences without a paid unlock. See [the changelog](CHANGELOG.md) for recent changes.
+Cosmic Atlas starts in English and offers free access to simulations. Tests cover the public routes and exercise the legacy supporter components separately. See [the changelog](CHANGELOG.md) for recent changes.
 
 **Stack:** Next.js 16, React 19, TypeScript, Three.js, React Three Fiber, GLSL, Zustand, Tailwind CSS, Web Audio API, and Jest.
+
+### Optional Cloudflare Web Analytics
+
+By default, the static export sends no Cloudflare analytics requests. To enable collection, register the production hostname in Cloudflare Web Analytics. Set both variables for the production build in Vercel and redeploy.
+
+| Variable | Value |
+| --- | --- |
+| `CLOUDFLARE_WEB_ANALYTICS_HOSTNAME` | The registered hostname only, such as `example.com`, without a scheme, port, or path |
+| `CLOUDFLARE_WEB_ANALYTICS_TOKEN` | The 32-character hexadecimal public site token from the site's beacon snippet |
+
+The token is public in the exported page. Never supply an API key or account token. The beacon runs only on the exact configured hostname, so preview URLs and local builds stay separate.
 
 ## Data and accuracy
 

@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Removed the inherited Cloudflare Web Analytics token. The beacon now loads only on the explicitly configured hostname with a public site token.
+- Updated regression tests for English startup, translated pages, desktop and mobile controls, unrestricted tours and demos, and the free simulation link at `/unlock`.
+
 ### 发布流程
 
 - README 图表分支跳过 Vercel 自动部署，避免静态图表更新触发应用构建。

@@ -5,13 +5,11 @@
  * `<html lang>` 与全站 metadata），html/body/Cloudflare beacon 的实体只在
  * 本文件一份——**禁止在两个 layout 里各写一份副本**。`global-not-found.tsx`
  * 绕过 layout 渲染，同样复用本组件。
- *
- * Server Component（无 'use client'）：Script 为 next/script 服务端可渲染组件。
  */
 
 import type { JSX, ReactNode } from 'react';
 import type { Viewport } from 'next';
-import Script from 'next/script';
+import { AnalyticsBeacon } from './AnalyticsBeacon';
 
 /** `<html lang>` 合法取值（与 i18n `htmlLangFor` 输出一致） */
 export type RootHtmlLang = 'zh-CN' | 'en';
@@ -36,6 +34,8 @@ export interface RootDocumentProps {
 }
 
 export function RootDocument({ lang, children }: RootDocumentProps): JSX.Element {
+  const token = process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim();
+  const hostname = process.env.CLOUDFLARE_WEB_ANALYTICS_HOSTNAME?.trim().toLowerCase();
   return (
     <html lang={lang}>
       {/* suppressHydrationWarning：浏览器扩展（如 Grammarly）会在 React 水合前向
@@ -43,12 +43,9 @@ export function RootDocument({ lang, children }: RootDocumentProps): JSX.Element
           水合警告——仅抑制该元素自身的属性差异告警，子树水合校验不受影响 */}
       <body suppressHydrationWarning className="bg-space-dark text-gray-100 antialiased">
         {children}
-        {/* Cloudflare Web Analytics（RUM beacon，手动嵌码：仅统计本站，隐私友好无 cookie） */}
-        <Script
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          strategy="afterInteractive"
-          data-cf-beacon='{"token": "57f4fc115f504054a82eddfc2e78c36d"}'
-        />
+        {hostname && token && /^[a-f0-9]{32}$/i.test(token) ? (
+          <AnalyticsBeacon hostname={hostname} token={token} />
+        ) : null}
       </body>
     </html>
   );
