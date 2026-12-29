@@ -1,5 +1,6 @@
 'use client';
 
+import { assetUrl } from '@/utils/assetUrl';
 
 import type { JSX } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -68,7 +69,7 @@ export function SatelliteModel({
   const camera = useThree((s) => s.camera);
   const containerRef = useRef<THREE.Group>(null);
   const entry = satelliteModelEntry(data.id);
-  const url = entry?.url ?? null;
+  const url = entry?.url ? assetUrl(entry.url) : null;
 
   // glTF 加载状态（订阅管理器；null url 直接走程序化路径）
   const [gltfScene, setGltfScene] = useState<THREE.Group | null>(() =>
