@@ -15,6 +15,8 @@ import { advanceTransitionProgress, interpolateCameraState } from '@/utils/anima
 import { resolveFocusTarget, supernovaFocusTarget } from '@/utils/cameraFocus';
 import type { FocusTarget } from '@/utils/cameraFocus';
 import { levelBlendWeights } from '@/utils/scale';
+import { currentSheetTop } from '@/hooks/useInfoSheet';
+import { fitDistance, focusBounds, framingRadius } from '@/utils/focusFrame';
 import { recLog } from '@/utils/devRecLog';
 import { roundTo } from '@/utils/recordingTuning';
 import {
@@ -65,6 +67,8 @@ interface TransitionState {
 export function CameraController(): JSX.Element {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const size = useThree((s) => s.size);
+  const framing = useRef({ realScale: false, id: '', width: 0, height: 0, top: null as number | null, distance: 0 });
   const scene = useThree((s) => s.scene);
   // M4：触屏交互分档（isTouch 变化极少——设备类型级；非 locale，可订阅）
   const isTouch = useSimulationStore((s) => s.isTouch);
@@ -162,7 +166,7 @@ export function CameraController(): JSX.Element {
       len > 1e-6
         ? { x: dx / len, y: dy / len, z: dz / len }
         : { x: 0.33, y: 0.25, z: 0.91 };
-    const d = target.viewDistanceUnits;
+    const d = framing.current.id === id ? framing.current.distance : target.viewDistanceUnits;
     transitionRef.current = {
       from: captureFrom(),
       to: {
@@ -187,6 +191,35 @@ export function CameraController(): JSX.Element {
   useFrame((_, delta) => {
     const controls = controlsRef.current;
     const store = useSimulationStore.getState();
+    const id = store.followBodyId ?? '';
+    const top = id && id === store.selectedBodyId ? currentSheetTop() : null;
+    const { width, height } = size;
+    const lastFrame = framing.current;
+    if (width > 0 && height > 0 && (
+      store.realScaleMode !== lastFrame.realScale ||
+      id !== lastFrame.id || width !== lastFrame.width ||
+      height !== lastFrame.height || top !== lastFrame.top
+    )) {
+      const { available, offsetY } = focusBounds(width, height, top);
+      if (offsetY) camera.setViewOffset(width, height, 0, offsetY, width, height);
+      else if (camera.view?.enabled) camera.clearViewOffset();
+      const target = id ? resolveTargetById(id, store) : null;
+      const distance = target
+        ? fitDistance(target.viewDistanceUnits, framingRadius(id, store.realScaleMode),
+            camera.fov, height, available)
+        : 0;
+      const flight = transitionRef.current;
+      if (id && id === lastFrame.id && distance && lastFrame.distance) {
+        if (flight?.active && flight.flyToId === id) {
+          flight.viewDistance = distance;
+        } else if (controls && distance !== lastFrame.distance) {
+          // Keep the user's zoom factor through rotation and sheet collapse.
+          camera.position.sub(controls.target).multiplyScalar(distance / lastFrame.distance)
+            .add(controls.target);
+        }
+      }
+      framing.current = { realScale: store.realScaleMode, id, width, height, top, distance };
+    }
 
     // M4-1 触屏捏合行程：dolly 速度按当前距离对数放大（3–4 次捏合跨
     // 太阳→宇宙全景，曲线由 touchControls 单测锁定）；桌面不写入（现状
