@@ -9,6 +9,9 @@ import type { PlanetData } from '@/types';
 import { getMoonsByParent } from '@/data/moons';
 import { detailTextureUrlForTier, normalMapUrlForTier, textureUrl } from '@/data/textures';
 import { useSimulationStore } from '@/store';
+import { useSurfaceLevel } from '@/hooks/useSurfaceLevel';
+import { useSurfaceTexture } from '@/hooks/useSurfaceTexture';
+import { visibleDiameter, needsDetail } from '@/utils/textureDemand';
 import { useBitmapTexture } from '@/hooks/useBitmapTexture';
 import {
   DAYS_PER_YEAR,
@@ -67,11 +70,6 @@ const TEXTURE_LOW_RES = 256;
 const TEXTURE_HIGH_RES = 1024;
 /** 进入该连续层级以下时升级高分辨率纹理 */
 const HIGH_RES_LEVEL_THRESHOLD = 1.6;
-/**
- * 真实位图纹理懒加载阈值（P3-2）：接近行星视角时开始预取
- * （进入 L1 前位图基本就绪；L2 远观使用程序化低清即可）
- */
-const BITMAP_LEVEL_THRESHOLD = 2.2;
 
 /** 气态/冰巨行星（明暗界线云带色温渐变较明显，需求 4.6） */
 const GAS_GIANTS = new Set(['jupiter', 'saturn', 'uranus', 'neptune']);
@@ -319,15 +317,8 @@ export function Planet({ data }: PlanetProps): JSX.Element {
   const frozen = useSimulationStore((s) => planetFrozen(s.continuousLevel));
   // 真实比例模式（需求 4.1）：半径按真实线性比例映射（对数压缩的真实开关）
   const realScaleMode = useSimulationStore((s) => s.realScaleMode);
-  // 位图纹理懒加载门控（P3-2）：接近行星视角才请求；聚焦/跟随的行星优先。
-  // P4 补充：跟随/飞往外行星时相机距原点较远（层级读数 L2），
-  // 但语义上是行星近观——跟随目标同样启用位图加载
-  const nearPlanetView = useSimulationStore(
-    (s) =>
-      s.continuousLevel < BITMAP_LEVEL_THRESHOLD ||
-      s.followBodyId === data.id ||
-      s.flyToBodyId === data.id,
-  );
+  const [level, observeSurface] = useSurfaceLevel(data.id);
+  const projected = useMemo(() => new THREE.Vector3(), []);
   const isFocused = useSimulationStore(
     (s) => s.followBodyId === data.id || s.selectedBodyId === data.id,
   );
@@ -369,18 +360,10 @@ export function Planet({ data }: PlanetProps): JSX.Element {
   // 真实位图纹理（P3-1）：懒加载，失败/未就绪时为 null → 程序化降级
   const surfacePriority = isFocused ? 0 : 2;
   const detailPriority = isFocused ? 0 : 3;
-  const surfaceBitmap = useBitmapTexture(
-    textureUrl(data.id, 'surface'),
-    surfacePriority,
-    nearPlanetView,
-  );
-  const nightBitmap = useBitmapTexture(textureUrl(data.id, 'night'), detailPriority, nearPlanetView);
-  const cloudsBitmap = useBitmapTexture(
-    textureUrl(data.id, 'clouds'),
-    detailPriority,
-    nearPlanetView,
-  );
-  const ringBitmap = useBitmapTexture(textureUrl(data.id, 'ring'), surfacePriority, nearPlanetView);
+  const surfaceBitmap = useSurfaceTexture(textureUrl(data.id, 'surface'), surfacePriority, level);
+  const nightBitmap = useSurfaceTexture(textureUrl(data.id, 'night'), detailPriority, level);
+  const cloudsBitmap = useSurfaceTexture(textureUrl(data.id, 'clouds'), detailPriority, level);
+  const ringBitmap = useBitmapTexture(textureUrl(data.id, 'ring'), surfacePriority, level !== 'hidden');
 
   // P4 近观细节层（需求 4.7）：4K 底图 + 法线贴图，仅门控激活时请求
   // （优先级 0/1 最高；2K 底图先显示防空窗，textureManager LRU 管显存）
@@ -680,7 +663,7 @@ export function Planet({ data }: PlanetProps): JSX.Element {
     };
   }, [ringAssets]);
 
-  useFrame(() => {
+  useFrame(({ gl }) => {
     const state = useSimulationStore.getState();
     const { simDays, continuousLevel } = state;
 
@@ -710,7 +693,7 @@ export function Planet({ data }: PlanetProps): JSX.Element {
     }
 
     // 纹理 LOD 升级：首次进入行星视角时切换高分辨率
-    if (!highRes && continuousLevel < HIGH_RES_LEVEL_THRESHOLD) {
+    if (!highRes && level !== 'hidden' && continuousLevel < HIGH_RES_LEVEL_THRESHOLD) {
       setHighRes(true);
     }
 
@@ -764,6 +747,10 @@ export function Planet({ data }: PlanetProps): JSX.Element {
     const dy = camera.position.y - scene.y;
     const dz = camera.position.z - scene.z;
     const distToBody = Math.hypot(dx, dy, dz);
+    const pixels = visibleDiameter(
+      camera, projected.set(scene.x, scene.y, scene.z), radius, gl.domElement.height, projected,
+    );
+    observeSurface(pixels);
     // P7 标签避让：相机贴近（距离 < 半径×4，如人造卫星近观）时隐藏标签
     const hideLabel = distToBody < radius * 4;
     if (hideLabel !== labelHiddenRef.current) {
@@ -784,7 +771,8 @@ export function Planet({ data }: PlanetProps): JSX.Element {
       distToBody,
       radius,
       continuousLevel,
-      planetDetailScopeAllowed(focusId, focusParentId, data.id),
+      planetDetailScopeAllowed(focusId, focusParentId, data.id) &&
+        needsDetail(pixels, data.id, state.flyToBodyId, detailActiveRef.current),
     );
     if (gate.active !== detailActiveRef.current) {
       detailActiveRef.current = gate.active;
