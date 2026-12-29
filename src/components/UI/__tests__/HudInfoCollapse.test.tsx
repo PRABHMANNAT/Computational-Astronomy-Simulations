@@ -2,7 +2,7 @@
  * 信息面板收起/滚动功能单测：
  * - 收起后隐藏中间信息列表与数据来源行，保留标题栏与操作按钮区（B 方案）
  * - 收起状态跨天体切换保持（建议方案）
- * - 展开态内容区带滚动样式（max-h 70vh + overflow-y-auto，推荐值）
+ * - 展开态内容区带滚动样式（max-h 75vh + overflow-y-auto，推荐值）
  */
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -12,6 +12,10 @@ import { useSimulationStore } from '@/store';
 import { HudInfo } from '../HudInfo';
 
 const initialState = useSimulationStore.getState();
+
+beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
 
 afterEach(() => {
   useSimulationStore.setState(initialState, true);
@@ -36,8 +40,8 @@ describe('HudInfo 信息面板收起/展开', () => {
     expect(screen.queryByText(/^数据来源：/)).not.toBeInTheDocument();
     // 标题栏与底部操作按钮区保留
     expect(screen.getByText('地球（Earth）')).toBeInTheDocument();
-    expect(screen.getByText(/飞往（F）/)).toBeInTheDocument();
-    expect(screen.getByText(/🔒 跟随/)).toBeInTheDocument();
+    expect(screen.getByText(/Fly to Earth/)).toBeInTheDocument();
+    expect(screen.getByText(/Follow Earth/)).toBeInTheDocument();
     const expandBtn = screen.getByRole('button', { name: '展开信息面板内容' });
     expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
     // 再次点击恢复展开
@@ -60,10 +64,10 @@ describe('HudInfo 信息面板收起/展开', () => {
     expect(screen.queryByText(/^数据来源：/)).not.toBeInTheDocument();
   });
 
-  it('面板容器限高 70vh，展开态内容区可纵向滚动（hud-scroll）', () => {
+  it('面板容器限高 75vh，展开态内容区可纵向滚动（hud-scroll）', () => {
     useSimulationStore.setState({ selectedBodyId: 'sun' });
     const { container } = render(<HudInfo />);
-    const panel = container.querySelector('.max-h-\\[70vh\\]');
+    const panel = container.querySelector('.max-h-\\[75vh\\]');
     expect(panel).not.toBeNull();
     const scrollArea = container.querySelector('.hud-scroll');
     expect(scrollArea).not.toBeNull();

@@ -20,6 +20,10 @@ jest.mock('@/components/Audio/audioEngine', () => ({
 
 const mockedGetEngine = getSharedAudioEngine as jest.Mock;
 
+beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
 afterEach(() => {
   useSimulationStore.setState({ audioEnabled: false, audioResumeFailed: false });
   jest.clearAllMocks();

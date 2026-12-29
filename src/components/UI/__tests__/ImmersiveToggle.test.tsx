@@ -26,6 +26,10 @@ let requestFullscreenMock: jest.Mock;
 let exitFullscreenMock: jest.Mock;
 
 beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
+beforeEach(() => {
   resetState();
   requestFullscreenMock = jest.fn().mockResolvedValue(undefined);
   exitFullscreenMock = jest.fn().mockResolvedValue(undefined);

@@ -15,6 +15,10 @@ import { HideUiButton, UiRestoreButton } from '../UiVisibilityToggle';
 
 const initialState = useSimulationStore.getState();
 
+beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
 afterEach(() => {
   useSimulationStore.setState(initialState, true);
   window.localStorage.clear();
@@ -73,23 +77,26 @@ describe('HelpHint 触屏分流（M4-5 引导文案 + M4-4 触摸暂停）', () 
   it('触屏：首段为触屏口径，键鼠快捷键段落（kioskNote）隐藏', () => {
     useSimulationStore.setState({ isTouch: true });
     render(<HelpHint />);
+    fireEvent.click(screen.getByRole('button', { name: '重新打开操作引导' }));
     expect(screen.getByText(/单指拖动旋转 · 双指缩放\/平移 · 点按选中天体/)).toBeInTheDocument();
     expect(screen.queryByText(/H 隐藏\/显示界面/)).toBeNull();
   });
 
   it('桌面：键鼠口径原样；快捷键段落在「?」重开的完整帮助内（G3 拆分）', () => {
     render(<HelpHint />);
+    fireEvent.click(screen.getByRole('button', { name: '重新打开操作引导' }));
     expect(screen.getByText(/拖动旋转 · 滚轮缩放 · 右键平移/)).toBeInTheDocument();
     // G3：首屏只留操作提示行，kiosk/H 键说明移入完整帮助面板
-    expect(screen.queryByText(/H 隐藏\/显示界面/)).toBeNull();
+    expect(screen.getByText(/H 隐藏\/显示界面/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '关闭引导' }));
     fireEvent.click(screen.getByRole('button', { name: '重新打开操作引导' }));
     expect(screen.getByText(/H 隐藏\/显示界面/)).toBeInTheDocument();
   });
 
-  it('触屏：触摸提示卡任意处解除自动关闭（倒计时暂停）', () => {
+  it('触屏：手动打开后触摸提示卡不会自动关闭', () => {
     useSimulationStore.setState({ isTouch: true });
     render(<HelpHint />);
+    fireEvent.click(screen.getByRole('button', { name: '重新打开操作引导' }));
     const panel = screen
       .getByRole('button', { name: '关闭引导' })
       .closest('div')!.parentElement!;

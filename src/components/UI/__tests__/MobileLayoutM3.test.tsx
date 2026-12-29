@@ -1,6 +1,6 @@
 /**
  * M3 移动布局行为单测（isCompact 分流）：
- * - BottomTabBar：桌面不渲染；紧凑视口四入口渲染 + 面板互斥开合
+ * - BottomTabBar：桌面不渲染；紧凑视口帮助、控制、分享与巡游入口渲染 + 面板互斥开合
  * - ControlPanel 抽屉：紧凑视口默认收起（aria-hidden），☰ 开合、✕ 关闭
  * - HelpHint / ContactBadge：紧凑视口默认不渲染，经 mobilePanel 弹层化
  *   （对外链接常量同源呈现）；桌面分支保持原布局
@@ -29,6 +29,10 @@ function setCompact(): void {
   useSimulationStore.setState({ isCompact: true, isTouch: true });
 }
 
+beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
 afterEach(() => {
   useSimulationStore.setState(initialState, true);
   window.localStorage.clear();
@@ -40,18 +44,18 @@ describe('BottomTabBar（M3-3 底部标签栏）', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('紧凑视口渲染帮助/控制/投喂三入口 + 巡游区', () => {
+  it('紧凑视口渲染帮助/控制/分享三入口 + 巡游区', () => {
     setCompact();
     render(<BottomTabBar />);
     expect(screen.getByRole('button', { name: '打开操作引导' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '打开控制面板' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '打开投喂与合作面板' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /分享此刻/ })).toBeInTheDocument();
     // 巡游区（默认 solar 域多成员序列 → 箭头可见）
     expect(screen.getByRole('button', { name: '上一个天体（快捷键 [）' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '下一个天体（快捷键 ]）' })).toBeInTheDocument();
   });
 
-  it('三入口开合互斥：同钮再点关闭、异钮切换', () => {
+  it('帮助与控制入口开合互斥：同钮再点关闭、异钮切换', () => {
     setCompact();
     render(<BottomTabBar />);
     const help = screen.getByRole('button', { name: '打开操作引导' });
@@ -101,7 +105,8 @@ describe('ControlPanel 抽屉化（M3-1）', () => {
   it('桌面保持左上面板 + 把手（回归，左下角布局收口：定位由 LeftColumn 提供）', () => {
     const { container } = render(<LeftColumn />);
     expect(container.querySelector('.bottom-4.left-4.top-4')).not.toBeNull();
-    expect(container.querySelector('.w-64')).not.toBeNull();
+    expect(container.querySelector('.w-72')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '展开控制面板' }));
     expect(screen.getByRole('button', { name: '收起控制面板' })).toBeInTheDocument();
   });
 });
@@ -120,9 +125,10 @@ describe('HelpHint 弹层化（M3-3）', () => {
     expect(useSimulationStore.getState().mobilePanel).toBeNull();
   });
 
-  it('桌面首屏悬浮卡照常（回归）', () => {
+  it('桌面通过帮助按钮展示操作说明', () => {
     render(<HelpHint />);
-    expect(screen.getByText(/点击行星查看信息/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '重新打开操作引导' }));
+    expect(screen.getByText(/拖动旋转/)).toBeInTheDocument();
   });
 });
 
@@ -177,7 +183,7 @@ describe('底部卡区互斥（M3-2：特征卡 > 剖面卡 > 信息面板）', 
 
   // 左下角布局收口：SunLayerCard 挂载点迁至 LeftColumn，互斥逻辑仍在
   // 卡片组件内部——测试同挂 HudInfo + SunLayerCard 还原运行时组合
-  it('三者同时触发：仅太阳特征卡可见', () => {
+  it('三者同时触发：仅太阳特征卡与常驻导航可见', () => {
     setCompact();
     useSimulationStore.setState({
       selectedBodyId: 'sun',
@@ -194,7 +200,8 @@ describe('底部卡区互斥（M3-2：特征卡 > 剖面卡 > 信息面板）', 
     expect(screen.getByText('黑子群测试')).toBeInTheDocument();
     // 剖面卡与信息面板让位（范围行/飞往按钮不出现）
     expect(screen.queryByText('范围')).not.toBeInTheDocument();
-    expect(screen.queryByText(/飞往（F）/)).not.toBeInTheDocument();
+    expect(screen.queryByText('At a glance')).not.toBeInTheDocument();
+    expect(screen.getByText('Fly to Sun')).toBeVisible();
   });
 
   it('关闭特征卡后剖面卡恢复；关闭剖面后信息面板恢复', () => {
@@ -215,11 +222,13 @@ describe('底部卡区互斥（M3-2：特征卡 > 剖面卡 > 信息面板）', 
       useSimulationStore.getState().setSelectedSolarFeature(null);
     });
     expect(screen.getByText('范围')).toBeInTheDocument();
-    expect(screen.queryByText(/飞往（F）/)).not.toBeInTheDocument();
+    expect(screen.queryByText('At a glance')).not.toBeInTheDocument();
+    expect(screen.getByText('Fly to Sun')).toBeVisible();
     act(() => {
       useSimulationStore.getState().setSunCutawayLayer(null);
     });
-    expect(screen.getByText(/飞往（F）/)).toBeInTheDocument();
+    expect(screen.getByText('At a glance')).toBeVisible();
+    expect(screen.getByText('Fly to Sun')).toBeVisible();
   });
 
   it('桌面三区并存（回归，互斥仅移动布局）', () => {
@@ -237,7 +246,8 @@ describe('底部卡区互斥（M3-2：特征卡 > 剖面卡 > 信息面板）', 
     );
     expect(screen.getByText('黑子群测试')).toBeInTheDocument();
     expect(screen.getByText('范围')).toBeInTheDocument();
-    expect(screen.getByText(/飞往（F）/)).toBeInTheDocument();
+    expect(screen.getByText('At a glance')).toBeVisible();
+    expect(screen.getByText('Fly to Sun')).toBeVisible();
   });
 });
 

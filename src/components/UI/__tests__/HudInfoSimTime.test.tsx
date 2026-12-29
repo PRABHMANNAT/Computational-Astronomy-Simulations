@@ -5,13 +5,17 @@
  * - 右上角面板含沉浸模式（页面最大化）按钮
  */
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import { useSimulationStore } from '@/store';
 
 import { HudInfo } from '../HudInfo';
 
 const initialState = useSimulationStore.getState();
+
+beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
 
 afterEach(() => {
   useSimulationStore.setState(initialState, true);
@@ -22,6 +26,7 @@ describe('HudInfo 模拟时间显示', () => {
   it('正常范围：显示 UTC 日期，无历元副行', () => {
     useSimulationStore.setState({ simDays: 0 });
     render(<HudInfo />);
+    fireEvent.click(screen.getByRole('button', { name: /太阳系视角/ }));
     expect(screen.getByText('模拟时间：2000-01-01 12:00 UTC')).toBeInTheDocument();
     expect(screen.queryByText(/天文历元/)).not.toBeInTheDocument();
   });
@@ -29,6 +34,7 @@ describe('HudInfo 模拟时间显示', () => {
   it('大时间尺度：主行通俗表示 + 历元副行', () => {
     useSimulationStore.setState({ simDays: 42.73e6 * 365.25 });
     render(<HudInfo />);
+    fireEvent.click(screen.getByRole('button', { name: /太阳系视角/ }));
     expect(screen.getByText('模拟时间：距今约 4,273 万年后')).toBeInTheDocument();
     expect(screen.getByText('（天文历元 J2000 + 42.73 Myr）')).toBeInTheDocument();
   });

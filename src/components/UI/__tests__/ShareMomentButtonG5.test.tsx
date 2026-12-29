@@ -41,6 +41,10 @@ function mockShare(impl: () => Promise<void>): jest.Mock {
   return share;
 }
 
+beforeEach(() => {
+  useSimulationStore.setState({ locale: 'zh' });
+});
+
 afterEach(() => {
   useSimulationStore.setState(initialState, true);
   Reflect.deleteProperty(window.navigator, 'share');
