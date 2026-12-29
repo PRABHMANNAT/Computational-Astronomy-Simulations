@@ -1,3 +1,4 @@
+import { assetUrl } from '@/utils/assetUrl';
 /**
  * R4-5 烘焙数据运行时加载器：fetch public/data/* + 校验 + 内存缓存
  *
@@ -779,11 +780,13 @@ export function validateLunarLimbProfile(raw: unknown): LunarLimbProfileData | n
 // 加载（fetch + 内存缓存；失败返回 null 且不缓存）
 // ---------------------------------------------------------------------------
 
-const cache = new Map<string, unknown>();
+// Multiple scene layers mount together. Share the in-flight parse as well
+// as the result. A failed response must remain retryable.
+const cache = new Map<string, Promise<unknown>>();
 
 async function fetchJson(url: string): Promise<unknown | null> {
   try {
-    const res = await fetch(url);
+    const res = await fetch(assetUrl(url));
     if (!res.ok) return null;
     return (await res.json()) as unknown;
   } catch {
@@ -791,20 +794,35 @@ async function fetchJson(url: string): Promise<unknown | null> {
   }
 }
 
-async function loadValidated<T>(
+function loadValidated<T>(
   url: string,
-  validate: (raw: unknown) => T | null
+  validate: (raw: unknown) => T | null,
+): Promise<T | null> {
+  return loadOnce(url, validate, fetchJson);
+}
+
+async function loadOnce<T, Raw>(
+  url: string,
+  validate: (raw: Raw) => T | null,
+  read: (path: string) => Promise<Raw>,
 ): Promise<T | null> {
   const cached = cache.get(url);
-  if (cached !== undefined) return cached as T;
-  const data = validate(await fetchJson(url));
-  if (data !== null) cache.set(url, data);
-  return data;
+  if (cached) return cached as Promise<T | null>;
+  const request = read(url).then(validate);
+  cache.set(url, request);
+  let success = false;
+  try {
+    const data = await request;
+    success = data !== null;
+    return data;
+  } finally {
+    if (!success && cache.get(url) === request) cache.delete(url);
+  }
 }
 
 async function fetchArrayBuffer(url: string): Promise<ArrayBuffer | null> {
   try {
-    const res = await fetch(url);
+    const res = await fetch(assetUrl(url));
     if (!res.ok) return null;
     return await res.arrayBuffer();
   } catch {
@@ -832,12 +850,7 @@ export async function loadM13Profile(baseUrl = '/data'): Promise<M13ProfileData 
  * 消费方降级到现状静态渲染）。成功结果按 URL 缓存，失败不缓存。
  */
 export async function loadAntennae(baseUrl = '/data'): Promise<AntennaeSnapshotsData | null> {
-  const url = `${baseUrl}/antennae.bin`;
-  const cached = cache.get(url);
-  if (cached !== undefined) return cached as AntennaeSnapshotsData;
-  const data = validateAntennae(await fetchArrayBuffer(url));
-  if (data !== null) cache.set(url, data);
-  return data;
+  return loadOnce(`${baseUrl}/antennae.bin`, validateAntennae, fetchArrayBuffer);
 }
 
 /**
@@ -845,12 +858,7 @@ export async function loadAntennae(baseUrl = '/data'): Promise<AntennaeSnapshots
  * 现状程序化宇宙网）。成功结果按 URL 缓存，失败不缓存。
  */
 export async function loadGalaxyCatalog(baseUrl = '/data'): Promise<GalaxyCatalogData | null> {
-  const url = `${baseUrl}/galaxy-catalog.bin`;
-  const cached = cache.get(url);
-  if (cached !== undefined) return cached as GalaxyCatalogData;
-  const data = validateGalaxyCatalog(await fetchArrayBuffer(url));
-  if (data !== null) cache.set(url, data);
-  return data;
+  return loadOnce(`${baseUrl}/galaxy-catalog.bin`, validateGalaxyCatalog, fetchArrayBuffer);
 }
 
 /** 加载耶鲁亮星目录（M2 星穹；失败返回 null，消费方显示降级提示） */

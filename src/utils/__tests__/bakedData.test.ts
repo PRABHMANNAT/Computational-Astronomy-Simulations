@@ -242,6 +242,17 @@ describe('validateYaleBrightStars', () => {
 // ---------------------------------------------------------------------------
 
 describe('loadPleiades / loadStarParams / loadM13Profile', () => {
+  it('coalesces simultaneous scene requests and retries failed responses', async () => {
+    const mock = mockFetchOk(clone(starParamsFixture));
+    mock.mockResolvedValueOnce({ ok: false });
+    expect(await Promise.all([loadStarParams(), loadStarParams()])).toEqual([null, null]);
+    expect(mock).toHaveBeenCalledTimes(1);
+    const [a, b] = await Promise.all([loadStarParams(), loadStarParams()]);
+    expect(a).not.toBeNull();
+    expect(a).toBe(b);
+    expect(mock).toHaveBeenCalledTimes(2);
+  });
+
   it('成功加载并缓存（重复调用不重复 fetch）', async () => {
     const mock = mockFetchOk(clone(pleiadesFixture));
     const first = await loadPleiades();
