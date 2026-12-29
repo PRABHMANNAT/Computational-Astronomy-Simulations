@@ -18,6 +18,7 @@
 # 多端口并行开发时各实例的独立构建目录（见 next.config.mjs 的 distDir）
 /.next-*/
 /out/
+/public/immutable/
 
 # production
 /build

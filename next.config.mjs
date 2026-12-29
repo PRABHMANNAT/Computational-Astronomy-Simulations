@@ -1,4 +1,6 @@
-import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
+import { resolve } from 'node:path';
+import { publishAssets } from './scripts/static-assets.mjs';
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 
 /** @type {import('next').NextConfig} */
 const baseConfig = {
@@ -36,6 +38,14 @@ const baseConfig = {
 export default function nextConfig(phase) {
   if (phase === PHASE_DEVELOPMENT_SERVER && process.env.NEXT_DIST_DIR) {
     return { ...baseConfig, distDir: process.env.NEXT_DIST_DIR };
+  }
+  if (phase === PHASE_PRODUCTION_BUILD) {
+    return {
+      ...baseConfig,
+      env: {
+        NEXT_PUBLIC_ASSET_VERSIONS: JSON.stringify(publishAssets(resolve('public'))),
+      },
+    };
   }
   return baseConfig;
 }
