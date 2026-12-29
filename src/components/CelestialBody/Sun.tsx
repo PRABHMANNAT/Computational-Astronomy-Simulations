@@ -8,6 +8,9 @@ import * as THREE from 'three';
 import { SUN } from '@/data/planets';
 import { detailTextureUrlForTier, textureUrl } from '@/data/textures';
 import { useSimulationStore } from '@/store';
+import { useSurfaceLevel } from '@/hooks/useSurfaceLevel';
+import { useSurfaceTexture } from '@/hooks/useSurfaceTexture';
+import { visibleDiameter, needsDetail } from '@/utils/textureDemand';
 import { useBitmapTexture } from '@/hooks/useBitmapTexture';
 import { bodyDisplayRadius } from '@/utils/scale';
 import { detailGateUpdate, detailStrength01 } from '@/utils/planetDetail';
@@ -115,8 +118,9 @@ export function Sun(): JSX.Element {
   const realScaleMode = useSimulationStore((s) => s.realScaleMode);
   const radius = bodyDisplayRadius(SUN.radiusKm, realScaleMode);
   const selectBody = useSimulationStore((s) => s.selectBody);
-  // 太阳为 L2 主发光体：2K 底图启动即加载（P3-2 优先级 1，仅次于聚焦天体）
-  const sunTexture = useBitmapTexture(textureUrl('sun', 'surface'), 1, true);
+  const [level, observeSurface] = useSurfaceLevel(SUN.id);
+  const projected = useMemo(() => new THREE.Vector3(), []);
+  const sunTexture = useSurfaceTexture(textureUrl('sun', 'surface'), 1, level);
   // S1 近观细节层：4K 底图仅近观门控激活时请求（优先级 0，2K 先显示防空窗）
   // M2-4：medium/low 档禁 4K（URL 为 null 走既有"无 4K 源"降级路径）
   const [detailActive, setDetailActive] = useState(false);
@@ -699,7 +703,7 @@ export function Sun(): JSX.Element {
     };
   }, [photosphereMaterial, chromosphereMaterial, coronaMaterial, glowAssets]);
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera, gl }) => {
     const { simDays, continuousLevel, activeSolarFlare } = useSimulationStore.getState();
     // 太阳恒居场景原点附近（银河系组反向平移锚定），以组世界坐标为准
     const group = sunGroupRef.current;
@@ -709,11 +713,16 @@ export function Sun(): JSX.Element {
     }
     const distToSun = camera.position.distanceTo(centerW);
     // S1 近观门控（复用 P4 滞回状态机）：4K 层请求 + LRU 保留 + 离开即释放
+    const pixels = visibleDiameter(camera, centerW, radius, gl.domElement.height, projected);
+    observeSurface(pixels);
+    const { flyToBodyId, followBodyId } = useSimulationStore.getState();
     const gate = detailGateUpdate(detailActiveRef.current, distToSun, radius, continuousLevel);
-    if (gate.active !== detailActiveRef.current) {
-      detailActiveRef.current = gate.active;
-      setDetailActive(gate.active);
-      if (gate.active && detailUrl) {
+    const loadDetail = gate.active &&
+      needsDetail(pixels, SUN.id, flyToBodyId ?? followBodyId, detailActiveRef.current);
+    if (loadDetail !== detailActiveRef.current) {
+      detailActiveRef.current = loadDetail;
+      setDetailActive(loadDetail);
+      if (loadDetail && detailUrl) {
         getTextureManager().retainDetail(SUN.id, [detailUrl]);
       }
     }
