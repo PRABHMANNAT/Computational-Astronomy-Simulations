@@ -1,13 +1,3 @@
-/**
- * kiosk 巡游门控跳过回归单测（G2，REQUIREMENTS_GROWTH.md §3 M1）：
- * 免费用户（entitlement=null、无远程限免）以 kiosk 启动时——
- * - tour=all：连续推进 N 次不停滞在同一天体（旧缺陷：L3 首站被
- *   cycleScopeBody 门控拒绝 + kiosk 隐藏 UI → 静默永久停滞），
- *   且全程不进入 galaxy/universe 门控域、不触发巡游锁定提示；
- * - tour=galaxy/universe：启动即回落 solar 域轮转 + KioskBadge
- *   一次性说明（✕ 后同会话不重弹，退出 kiosk 复位）。
- */
-
 import { useSimulationStore } from '@/store';
 import { DEFAULT_LAUNCH_PARAMS } from '@/utils/launchParams';
 import { KIOSK_INACTIVE } from '@/utils/kiosk';
@@ -45,10 +35,11 @@ function setupFreeUser(tour: 'all' | 'galaxy' | 'universe'): void {
 }
 
 describe('kiosk + 无权益 + tour=all（G2 停滞回归）', () => {
-  it('连续推进 40 次不停滞在同一天体，且不进入门控域、不触发锁定提示', () => {
+  it('advances for 40 stops across all four scopes without locking', () => {
     setupFreeUser('all');
     const dwell = DEFAULT_LAUNCH_PARAMS.dwell;
     useSimulationStore.getState().kioskEvent('start', 0);
+    const seen = new Set<string>();
     let prev = useSimulationStore.getState();
     for (let i = 1; i <= 40; i += 1) {
       useSimulationStore.getState().kioskEvent('tick', i * dwell);
@@ -59,13 +50,14 @@ describe('kiosk + 无权益 + tour=all（G2 停滞回归）', () => {
         s.followBodyId !== prev.followBodyId || s.viewLevel !== prev.viewLevel,
       ).toBe(true);
       // 门控域被跳过：全程只在 L1/L2 两域轮转
-      expect(['system', 'solar']).toContain(s.cycleScope);
-      expect(['L1', 'L2']).toContain(s.viewLevel);
+      seen.add(s.cycleScope);
+      expect(s.viewLevel).toBe({ system: 'L1', solar: 'L2', galaxy: 'L3', universe: 'L4' }[s.cycleScope]);
       // 巡游 gate 未被撞上（cycleScopeBody 的锁定提示不触发）
       expect(s.lockedHint).toBeNull();
       prev = s;
     }
     // tour=all 静默退化：不弹回落说明（口径见 §3 M1 G2）
+    expect(seen).toEqual(new Set(['system', 'solar', 'galaxy', 'universe']));
     expect(useSimulationStore.getState().kioskGateNotice).toBe(false);
   });
 
@@ -86,41 +78,30 @@ describe('kiosk + 无权益 + tour=all（G2 停滞回归）', () => {
   });
 });
 
-describe('kiosk + 无权益 + tour=galaxy/universe（G2 回落 + 一次性说明）', () => {
-  it('tour=galaxy 启动即回落 solar 域并弹一次性说明；轮转正常', () => {
-    setupFreeUser('galaxy');
-    useSimulationStore.getState().kioskEvent('start', 0);
-    let s = useSimulationStore.getState();
-    // 默认已在 solar 域主层级 → 直接 enter 地球（不进 L3）
-    expect(s.cycleScope).toBe('solar');
-    expect(s.viewLevel).toBe('L2');
-    expect(s.followBodyId).toBe('earth');
-    expect(s.kioskGateNotice).toBe(true);
-    expect(s.kioskGateNoticeShown).toBe(true);
-    // 继续推进：solar 域内轮转不停滞
+describe('Direct kiosk tours without a saved entitlement', () => {
+  it.each([
+    ['galaxy', 'L3', 'sgr-a-star', 'betelgeuse'],
+    ['universe', 'L4', 'm31', 'm33'],
+  ] as const)('starts and resumes in %s without a fallback', (tour, level, anchor, next) => {
+    setupFreeUser(tour);
     const dwell = DEFAULT_LAUNCH_PARAMS.dwell;
-    useSimulationStore.getState().kioskEvent('tick', dwell);
-    s = useSimulationStore.getState();
-    expect(s.cycleScope).toBe('solar');
-    expect(s.followBodyId).not.toBe('earth');
-    expect(s.lockedHint).toBeNull();
-  });
-
-  it('说明 ✕ 关闭后同会话不重弹；退出 kiosk 复位（下次会话重新可见）', () => {
-    setupFreeUser('universe');
-    const dwell = DEFAULT_LAUNCH_PARAMS.dwell;
-    useSimulationStore.getState().kioskEvent('start', 0);
-    expect(useSimulationStore.getState().kioskGateNotice).toBe(true);
-    useSimulationStore.getState().dismissKioskGateNotice();
-    expect(useSimulationStore.getState().kioskGateNotice).toBe(false);
-    // 后续推进不重弹（shown 标记生效）
-    useSimulationStore.getState().kioskEvent('tick', dwell);
-    useSimulationStore.getState().kioskEvent('tick', dwell * 2);
-    expect(useSimulationStore.getState().kioskGateNotice).toBe(false);
-    // 退出复位 → 新会话重新展示
-    useSimulationStore.getState().kioskEvent('exit', dwell * 3);
+    const { kioskEvent } = useSimulationStore.getState();
+    kioskEvent('start', 0);
+    expect(useSimulationStore.getState()).toMatchObject({
+      cycleScope: tour,
+      viewLevel: level,
+      kioskGateNotice: false,
+      kioskGateNoticeShown: false,
+    });
+    kioskEvent('tick', dwell);
+    expect(useSimulationStore.getState().followBodyId).toBe(anchor);
+    kioskEvent('tick', dwell * 2);
+    expect(useSimulationStore.getState().followBodyId).toBe(next);
+    expect(useSimulationStore.getState().lockedHint).toBeNull();
+    kioskEvent('exit', dwell * 3);
+    expect(useSimulationStore.getState().uiVisible).toBe(true);
+    kioskEvent('start', dwell * 4);
+    expect(useSimulationStore.getState().cycleScope).toBe(tour);
     expect(useSimulationStore.getState().kioskGateNoticeShown).toBe(false);
-    useSimulationStore.getState().kioskEvent('start', dwell * 4);
-    expect(useSimulationStore.getState().kioskGateNotice).toBe(true);
   });
 });

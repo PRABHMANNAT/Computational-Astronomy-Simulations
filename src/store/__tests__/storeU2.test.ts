@@ -2,10 +2,8 @@
  * Store U2 测试：主应用门控接入（REQUIREMENTS_UNLOCK.md §U2）
  * 1) 权益写入/恢复/到期降级/清除（applyUnlockToken / restoreUnlockState /
  *    entitlementTick / clearEntitlement，localStorage persist 同步断言）
- * 2) 巡游 gate 分域矩阵（L1~L4 × 有/无权益）：L3/L4 无权益不切换 +
- *    巡游版锁定提示；L1/L2 恒不受影响
- * 3) 演示配额：无权益消耗（5 次 → 第 6 次拒绝 + 配额版提示）、有权益
- *    直通零消耗、跨自然日重置、persist
+ * 2) Free navigation at every scope, with and without saved entitlements.
+ * 3) Unmetered demos preserve any previously stored usage.
  * 4) lockedHint 节流：detail 同会话同天体一次；cycle/quota 不节流
  *
  * 验签公钥注入：jest.mock 换测试公钥（对应固定测试私钥 0x01..0x20，
@@ -217,11 +215,11 @@ describe("U2-3 巡游 gate 分域矩阵（L1~L4 × 有/无权益）", () => {
   });
 
   it.each([
-    ["galaxy", "L3", "sgr-a-star"],
-    ["universe", "L4", "m31"],
+    ["galaxy", "L3", "sgr-a-star", "betelgeuse"],
+    ["universe", "L4", "m31", "m33"],
   ] as const)(
-    "%s 域无权益：不切换 + 巡游版锁定提示（kiosk 复用同 action 同受限）",
-    (scope, viewLevel, followId) => {
+    "%s tours advance without an entitlement",
+    (scope, viewLevel, followId, nextId) => {
       useSimulationStore.setState({
         cycleScope: scope,
         viewLevel,
@@ -230,9 +228,11 @@ describe("U2-3 巡游 gate 分域矩阵（L1~L4 × 有/无权益）", () => {
       });
       useSimulationStore.getState().cycleScopeBody(1);
       const state = useSimulationStore.getState();
-      expect(state.followBodyId).toBe(followId); // 不切换
-      expect(state.flyToRequestId).toBe(0); // 无运镜请求
-      expect(state.lockedHint).toEqual({ context: "cycle", bodyId: null });
+      expect(state.followBodyId).toBe(nextId);
+      expect(state.selectedBodyId).toBe(nextId);
+      expect(state.flyToBodyId).toBe(nextId);
+      expect(state.flyToRequestId).toBe(1);
+      expect(state.lockedHint).toBeNull();
     },
   );
 
@@ -255,52 +255,37 @@ describe("U2-3 巡游 gate 分域矩阵（L1~L4 × 有/无权益）", () => {
     },
   );
 
-  it("L3 未跟随（起始锚定路径）同样被 gate", () => {
+  it("an unfollowed galaxy tour starts at its anchor", () => {
     useSimulationStore.setState({ cycleScope: "galaxy", viewLevel: "L3" });
     useSimulationStore.getState().cycleScopeBody(1);
-    expect(useSimulationStore.getState().followBodyId).toBeNull();
-    expect(useSimulationStore.getState().lockedHint).toEqual({
-      context: "cycle",
-      bodyId: null,
-    });
+    expect(useSimulationStore.getState().followBodyId).toBe("sgr-a-star");
+    expect(useSimulationStore.getState().lockedHint).toBeNull();
   });
 });
 
 describe("U2-3 演示配额（requestDemoEvent）", () => {
   beforeEach(resetStore);
 
-  it("无权益：前 5 次放行并 persist，第 6 次拒绝 + 配额版提示", () => {
+  it("allows repeated demos past the former daily limit without storage writes", () => {
     const store = useSimulationStore.getState();
-    for (let i = 1; i <= FREE_DEMO_DAILY_LIMIT; i++) {
+    for (let i = 0; i < FREE_DEMO_DAILY_LIMIT + 2; i++) {
       expect(store.requestDemoEvent(NOW_MS + i * 1000)).toBe(true);
-      expect(useSimulationStore.getState().demoQuota?.used).toBe(i);
-      expect(useSimulationStore.getState().demoRemainingToday).toBe(
-        FREE_DEMO_DAILY_LIMIT - i,
-      );
+      expect(useSimulationStore.getState().demoQuota).toBeNull();
+      expect(useSimulationStore.getState().demoRemainingToday).toBe(FREE_DEMO_DAILY_LIMIT);
     }
-    expect(store.requestDemoEvent(NOW_MS + 60_000)).toBe(false);
-    expect(useSimulationStore.getState().lockedHint).toEqual({
-      context: "quota",
-      bodyId: null,
-    });
-    // persist 断言（薄封装写入）
-    expect(
-      JSON.parse(window.localStorage.getItem(DEMO_QUOTA_STORAGE_KEY) ?? "null"),
-    ).toEqual({ dateKey: localDateKey(NOW_MS), used: FREE_DEMO_DAILY_LIMIT });
+    expect(useSimulationStore.getState().lockedHint).toBeNull();
+    expect(window.localStorage.getItem(DEMO_QUOTA_STORAGE_KEY)).toBeNull();
   });
 
-  it("跨自然日重置：次日恢复放行", () => {
-    useSimulationStore.setState({
-      demoQuota: { dateKey: localDateKey(NOW_MS), used: FREE_DEMO_DAILY_LIMIT },
-    });
-    const nextDayMs = NOW_MS + 2 * 86_400_000;
-    expect(useSimulationStore.getState().requestDemoEvent(nextDayMs)).toBe(
-      true,
-    );
-    expect(useSimulationStore.getState().demoQuota).toEqual({
-      dateKey: localDateKey(nextDayMs),
-      used: 1,
-    });
+  it("leaves an exhausted legacy quota untouched across day boundaries", () => {
+    const demoQuota = { dateKey: localDateKey(NOW_MS), used: FREE_DEMO_DAILY_LIMIT };
+    window.localStorage.setItem(DEMO_QUOTA_STORAGE_KEY, JSON.stringify(demoQuota));
+    useSimulationStore.setState({ demoQuota, demoRemainingToday: 0 });
+    for (const now of [NOW_MS, NOW_MS + 2 * 86_400_000]) {
+      expect(useSimulationStore.getState().requestDemoEvent(now)).toBe(true);
+      expect(useSimulationStore.getState().demoQuota).toEqual(demoQuota);
+      expect(window.localStorage.getItem(DEMO_QUOTA_STORAGE_KEY)).toBe(JSON.stringify(demoQuota));
+    }
   });
 
   it("有权益：不限次且零消耗", () => {

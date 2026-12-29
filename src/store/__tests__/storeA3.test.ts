@@ -2,8 +2,7 @@
  * Store A3 测试：远程门控配置接入（REQUIREMENTS_UNLOCK.md §A3-2）
  * 1) applyRemoteGateConfig：unknown 入参消毒单点写入 + 派生字段重算
  *    （demoRemainingToday 注入远程 dailyLimit / 两个限免窗口布尔）
- * 2) 演示矩阵：demo.freeWindow 开/关 × 有/无权益（期内放行不计次、
- *    期外回落既有 gate、权益态恒不受影响）+ dailyLimit 覆盖生效
+ * 2) Remote limits update legacy counters without restricting demo actions.
  * 3) 巡游矩阵：tour.freeWindow 开/关 × 有/无权益 × L1~L4 域
  * 4) entitlementTick / restoreUnlockState 的远程 limit 注入与窗口跨界刷新
  *
@@ -151,30 +150,32 @@ describe('A3-2 演示矩阵（requestDemoEvent × demo 域配置）', () => {
     expect(useSimulationStore.getState().lockedHint).toBeNull();
   });
 
-  it('限免期外（PAST/DISABLED）：回落既有计次 gate', () => {
+  it('past and disabled demo windows leave usage untouched', () => {
     useSimulationStore
       .getState()
       .applyRemoteGateConfig({ v: 1, demo: { freeWindow: WINDOW_PAST } }, NOW_MS);
     expect(useSimulationStore.getState().requestDemoEvent(NOW_MS)).toBe(true);
-    expect(useSimulationStore.getState().demoQuota?.used).toBe(1);
+    expect(useSimulationStore.getState().demoQuota).toBeNull();
     useSimulationStore
       .getState()
       .applyRemoteGateConfig({ v: 1, demo: { freeWindow: WINDOW_DISABLED } }, NOW_MS);
     expect(useSimulationStore.getState().requestDemoEvent(NOW_MS)).toBe(true);
-    expect(useSimulationStore.getState().demoQuota?.used).toBe(2);
+    expect(useSimulationStore.getState().demoQuota).toBeNull();
   });
 
-  it('远程 dailyLimit=2：第 3 次拒绝 + 配额版提示 + 剩余归零', () => {
+  it('remote limits update the legacy counter without restricting demos', () => {
     useSimulationStore
       .getState()
       .applyRemoteGateConfig({ v: 1, demo: { dailyLimit: 2 } }, NOW_MS);
     expect(useSimulationStore.getState().requestDemoEvent(NOW_MS)).toBe(true);
-    expect(useSimulationStore.getState().demoRemainingToday).toBe(1);
+    expect(useSimulationStore.getState().demoRemainingToday).toBe(2);
     expect(useSimulationStore.getState().requestDemoEvent(NOW_MS + 1000)).toBe(true);
-    expect(useSimulationStore.getState().requestDemoEvent(NOW_MS + 2000)).toBe(false);
+    expect(useSimulationStore.getState().requestDemoEvent(NOW_MS + 2000)).toBe(true);
     const state = useSimulationStore.getState();
-    expect(state.demoRemainingToday).toBe(0);
-    expect(state.lockedHint).toEqual({ context: 'quota', bodyId: null });
+    expect(state.demoRemainingToday).toBe(2);
+    expect(state.demoQuota).toBeNull();
+    expect(state.lockedHint).toBeNull();
+    expect(window.localStorage.getItem(DEMO_QUOTA_STORAGE_KEY)).toBeNull();
   });
 
   it('权益态：任意配置下恒放行零消耗（不受配置影响）', () => {
@@ -215,7 +216,7 @@ describe('A3-2 巡游矩阵（cycleScopeBody × tour 域配置）', () => {
   );
 
   it.each([[WINDOW_PAST], [WINDOW_DISABLED]])(
-    '限免期外（%p）：免费态回落锁定（不切换 + 巡游版提示）',
+    'galaxy tours continue outside the old free window (%p)',
     (freeWindow) => {
       useSimulationStore
         .getState()
@@ -228,9 +229,10 @@ describe('A3-2 巡游矩阵（cycleScopeBody × tour 域配置）', () => {
       });
       useSimulationStore.getState().cycleScopeBody(1);
       const state = useSimulationStore.getState();
-      expect(state.followBodyId).toBe('sgr-a-star');
-      expect(state.flyToRequestId).toBe(0);
-      expect(state.lockedHint).toEqual({ context: 'cycle', bodyId: null });
+      expect(state.followBodyId).toBe('betelgeuse');
+      expect(state.flyToBodyId).toBe('betelgeuse');
+      expect(state.flyToRequestId).toBe(1);
+      expect(state.lockedHint).toBeNull();
     },
   );
 

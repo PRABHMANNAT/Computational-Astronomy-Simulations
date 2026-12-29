@@ -1,11 +1,3 @@
-/**
- * 演示配额尽的解锁引导形态（U5 用户反馈优化，REQUIREMENTS_UNLOCK §U2-3 形态修订）：
- * - 配额尽后按钮保持可点击（锁态样式 🔒 + tooltip，非静默 disabled）
- * - 点击经 requestDemoEvent gate 弹配额版锁定提示（含「前往解锁」），事件不触发
- * - 配额行改为「已用完 + 查看解锁方案」链接直达 /unlock
- * - 配额未尽 / 有权益态回归：剩余次数行 / 无配额行，按钮正常触发
- */
-
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { useSimulationStore } from '@/store';
@@ -47,51 +39,44 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe('演示配额尽的解锁引导（ControlPanel）', () => {
-  it('配额尽：按钮保持可点击（非 disabled）、🔒 锁态前缀 + tooltip', () => {
+describe('Free solar flare demonstrations', () => {
+  it('keeps the action available after a legacy quota has been exhausted', () => {
     exhaustQuota();
     render(<ControlPanel />);
-    const flareBtn = screen.getByRole('button', { name: FLARE_BUTTON });
-    expect(flareBtn).toBeEnabled();
-    expect(flareBtn).toHaveTextContent(/^🔒/);
-    expect(flareBtn).toHaveAttribute(
-      'title',
-      '今日免费演示次数已用完，解锁后不限次，或明天再来。',
-    );
+    const flare = screen.getByRole('button', { name: FLARE_BUTTON });
+    expect(flare).toBeEnabled();
+    expect(flare).toHaveTextContent('触发太阳耀斑演示（活动区随机）');
+    expect(flare).not.toHaveAttribute('title');
   });
 
-  it('配额尽点击：事件不触发，弹配额版锁定提示（quota lockedHint）', () => {
+  it('starts a flare without changing old usage or raising a paywall', () => {
     exhaustQuota();
+    const quota = useSimulationStore.getState().demoQuota;
     render(<ControlPanel />);
     fireEvent.click(screen.getByRole('button', { name: FLARE_BUTTON }));
     const state = useSimulationStore.getState();
-    expect(state.activeSolarFlare).toBeNull();
-    expect(state.lockedHint).toEqual({ context: 'quota', bodyId: null });
+    expect(state.activeSolarFlare).not.toBeNull();
+    expect(state.demoQuota).toBe(quota);
+    expect(state.lockedHint).toBeNull();
   });
 
-  it('配额尽：配额行改为「已用完」文案 + 查看解锁方案链接（/unlock 新标签页）', () => {
+  it('omits usage and upgrade prompts even with no remaining credits', () => {
     exhaustQuota();
-    render(<ControlPanel />);
-    const line = screen.getByText(/今日免费演示次数已用完，解锁后不限次/);
-    const link = line.querySelector('a');
-    expect(link).not.toBeNull();
-    expect(link).toHaveAttribute('href', UNLOCK_PAGE_PATH);
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveTextContent('查看解锁方案');
+    const { container } = render(<ControlPanel />);
+    expect(screen.queryByText(/今日免费演示|查看解锁方案/)).toBeNull();
+    expect(container.querySelector('a[href="' + UNLOCK_PAGE_PATH + '"]')).toBeNull();
   });
 
-  it('配额未尽回归：剩余次数行、无锁前缀，点击正常触发并消耗配额', () => {
+  it('blocks overlapping flares without charging for the first one', () => {
     render(<ControlPanel />);
-    expect(
-      screen.getByText(`今日免费演示剩余 ${FREE_DEMO_DAILY_LIMIT} 次`),
-    ).toBeInTheDocument();
-    const flareBtn = screen.getByRole('button', { name: FLARE_BUTTON });
-    expect(flareBtn).toHaveTextContent(/^☀️/);
-    expect(flareBtn).not.toHaveAttribute('title');
-    fireEvent.click(flareBtn);
+    const flare = screen.getByRole('button', { name: FLARE_BUTTON });
+    fireEvent.click(flare);
     const state = useSimulationStore.getState();
     expect(state.activeSolarFlare).not.toBeNull();
-    expect(state.demoQuota?.used).toBe(1);
+    expect(flare).toBeDisabled();
+    fireEvent.click(flare);
+    expect(useSimulationStore.getState().activeSolarFlare).toBe(state.activeSolarFlare);
+    expect(state.demoQuota).toBeNull();
     expect(state.lockedHint).toBeNull();
   });
 
@@ -103,7 +88,7 @@ describe('演示配额尽的解锁引导（ControlPanel）', () => {
     render(<ControlPanel />);
     expect(screen.queryByText(/今日免费演示/)).toBeNull();
     const flareBtn = screen.getByRole('button', { name: FLARE_BUTTON });
-    expect(flareBtn).toHaveTextContent(/^☀️/);
+    expect(flareBtn).toBeEnabled();
     fireEvent.click(flareBtn);
     const state = useSimulationStore.getState();
     expect(state.activeSolarFlare).not.toBeNull();

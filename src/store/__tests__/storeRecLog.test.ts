@@ -167,21 +167,13 @@ describe('store 录制诊断埋点', () => {
     expect(calls[0].windowRealSec).toBeNull();
   });
 
-  it('gate.demoQuota：免费态计次 used/remaining/allowed', () => {
-    useSimulationStore.getState().requestDemoEvent(Date.now());
-    const calls = recCalls(infoSpy, 'gate.demoQuota') as Array<Record<string, unknown>>;
-    expect(calls).toHaveLength(1);
-    expect(calls[0].used).toBe(1);
-    expect(calls[0].allowed).toBe(true);
-    expect(typeof calls[0].remaining).toBe('number');
-  });
-
-  it('gate.demoQuota：权益直通', () => {
+  it.each([false, true])('does not log quota decisions for free demos (entitled=%s)', (entitled) => {
     useSimulationStore.setState({
-      entitlement: { tier: 'year', expSec: Date.now() / 1000 + 86400 },
+      entitlement: entitled ? { tier: 'year', expSec: Date.now() / 1000 + 86400 } : null,
     });
-    useSimulationStore.getState().requestDemoEvent(Date.now());
-    expect(recCalls(infoSpy, 'gate.demoQuota')).toEqual([{ entitled: true, allowed: true }]);
+    expect(useSimulationStore.getState().requestDemoEvent(Date.now())).toBe(true);
+    expect(recCalls(infoSpy, 'gate.demoQuota')).toEqual([]);
+    expect(useSimulationStore.getState().demoQuota).toBeNull();
   });
 
   it('gate.restore：吊销名单拉取失败且无缓存 → 来源 fail', () => {
